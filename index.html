@@ -13,17 +13,20 @@
     <header class="header">
       <div class="header-left">
         <div class="badge" id="userBadge">Memento</div>
-        <h1 class="title">Life Countdown</h1>
+        <h1 class="title" id="appTitle">Life Countdown</h1>
       </div>
-      <button id="openSettingsBtn" class="icon-btn" aria-label="Settings" title="Settings">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button id="langToggleBtn" class="lang-btn" type="button" aria-label="Switch language">UK</button>
+        <button id="openSettingsBtn" class="icon-btn" aria-label="Settings" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
     </header>
 
-    <!-- Shared Countdown Preview Banner (shown when opened via a shared link) -->
+    <!-- Shared Countdown Preview Banner -->
     <div id="sharedBanner" class="shared-banner hidden">
       <span id="sharedBannerText">Viewing a shared countdown</span>
       <button id="exitSharedBtn" class="pill-btn" type="button">Use Mine</button>
@@ -39,32 +42,32 @@
       <div class="ticker-grid" id="tickerGrid">
         <div class="ticker-unit">
           <span class="ticker-val" id="tickYears">00</span>
-          <span class="ticker-name">YRS</span>
+          <span class="ticker-name" id="labelYears">YRS</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit">
           <span class="ticker-val" id="tickMonths">00</span>
-          <span class="ticker-name">MOS</span>
+          <span class="ticker-name" id="labelMonths">MOS</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit">
           <span class="ticker-val" id="tickDays">00</span>
-          <span class="ticker-name">DAYS</span>
+          <span class="ticker-name" id="labelDays">DAYS</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit">
           <span class="ticker-val" id="tickHours">00</span>
-          <span class="ticker-name">HRS</span>
+          <span class="ticker-name" id="labelHours">HRS</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit">
           <span class="ticker-val" id="tickMins">00</span>
-          <span class="ticker-name">MIN</span>
+          <span class="ticker-name" id="labelMins">MIN</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit accent">
           <span class="ticker-val" id="tickSecs">00</span>
-          <span class="ticker-name">SEC</span>
+          <span class="ticker-name" id="labelSecs">SEC</span>
         </div>
       </div>
 
@@ -98,10 +101,10 @@
 
     <!-- Navigation Tabs -->
     <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="calendar" role="tab" aria-selected="true">Calendar</button>
-      <button class="tab" data-tab="years" role="tab" aria-selected="false">Life Years</button>
-      <button class="tab" data-tab="weeks" role="tab" aria-selected="false">Life Weeks</button>
-      <button class="tab" data-tab="milestones" role="tab" aria-selected="false">Milestones</button>
+      <button class="tab active" data-tab="calendar" id="tabCalendar" role="tab" aria-selected="true">Calendar</button>
+      <button class="tab" data-tab="years" id="tabYears" role="tab" aria-selected="false">Life Years</button>
+      <button class="tab" data-tab="weeks" id="tabWeeks" role="tab" aria-selected="false">Life Weeks</button>
+      <button class="tab" data-tab="milestones" id="tabMilestones" role="tab" aria-selected="false">Milestones</button>
     </nav>
 
     <!-- Tab Panels -->
@@ -118,12 +121,12 @@
         </div>
 
         <div class="quick-jumps">
-          <button class="chip-btn" data-jump="birth" type="button">Birth</button>
-          <button class="chip-btn active" data-jump="today" type="button">Today</button>
-          <button class="chip-btn" data-jump="end" type="button">End Date</button>
+          <button class="chip-btn" data-jump="birth" id="jumpBirth" type="button">Birth</button>
+          <button class="chip-btn active" data-jump="today" id="jumpToday" type="button">Today</button>
+          <button class="chip-btn" data-jump="end" id="jumpEnd" type="button">End Date</button>
         </div>
 
-        <div class="cal-weekdays">
+        <div class="cal-weekdays" id="calWeekdays">
           <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
         </div>
         <div id="calGrid" class="cal-grid"></div>
@@ -137,11 +140,11 @@
       <!-- 2. Life Years Grid -->
       <section id="panel-years" class="panel">
         <div class="panel-header">
-          <span class="panel-title">Each square = 1 year of life</span>
+          <span class="panel-title" id="yearsPanelTitle">Each square = 1 year of life</span>
           <div class="legend">
-            <span class="legend-item"><i class="dot lived"></i>Lived</span>
-            <span class="legend-item"><i class="dot current"></i>Now</span>
-            <span class="legend-item"><i class="dot future"></i>Left</span>
+            <span class="legend-item"><i class="dot lived"></i><span class="lbl-lived">Lived</span></span>
+            <span class="legend-item"><i class="dot current"></i><span class="lbl-now">Now</span></span>
+            <span class="legend-item"><i class="dot future"></i><span class="lbl-left">Left</span></span>
           </div>
         </div>
         <div id="yearsGrid" class="years-grid"></div>
@@ -156,9 +159,9 @@
         <div class="panel-header">
           <span class="panel-title" id="weeksTitle">Each dot = 1 week (52/year)</span>
           <div class="legend">
-            <span class="legend-item"><i class="dot lived"></i>Lived</span>
-            <span class="legend-item"><i class="dot current"></i>Now</span>
-            <span class="legend-item"><i class="dot future"></i>Left</span>
+            <span class="legend-item"><i class="dot lived"></i><span class="lbl-lived">Lived</span></span>
+            <span class="legend-item"><i class="dot current"></i><span class="lbl-now">Now</span></span>
+            <span class="legend-item"><i class="dot future"></i><span class="lbl-left">Left</span></span>
           </div>
         </div>
         <div class="weeks-canvas-wrap">
@@ -173,7 +176,7 @@
       <!-- 4. Milestones -->
       <section id="panel-milestones" class="panel">
         <div class="panel-header">
-          <span class="panel-title">Key Life Milestones</span>
+          <span class="panel-title" id="milestonesPanelTitle">Key Life Milestones</span>
         </div>
         <div id="milestonesList" class="milestones-list"></div>
       </section>
@@ -190,23 +193,30 @@
         </div>
         <form id="settingsForm" class="settings-form">
           <label class="field">
-            <span>Birth Date</span>
+            <span id="fieldLangLabel">Language / Мова</span>
+            <select id="inputLang">
+              <option value="en">English</option>
+              <option value="uk">Українська</option>
+            </select>
+          </label>
+          <label class="field">
+            <span id="fieldBirthLabel">Birth Date</span>
             <input type="date" id="inputBirthDate" required />
           </label>
           <label class="field">
-            <span>Target Lifespan (Years)</span>
+            <span id="fieldAgeLabel">Target Lifespan (Years)</span>
             <input type="number" id="inputTargetAge" min="1" max="150" required />
           </label>
           <label class="field">
-            <span>End Date Rule</span>
+            <span id="fieldRuleLabel">End Date Rule</span>
             <select id="inputEndRule">
-              <option value="birthday">On target birthday (e.g. Aug 7, 2075)</option>
-              <option value="year_end">End of target year (day before 91st)</option>
+              <option value="birthday" id="optRuleBirthday">On target birthday (e.g. Aug 7, 2075)</option>
+              <option value="year_end" id="optRuleYearEnd">End of target year (day before 91st)</option>
             </select>
           </label>
           <div class="modal-actions">
             <button type="button" id="resetSettingsBtn" class="btn-secondary">Reset Default</button>
-            <button type="submit" class="btn-primary">Save</button>
+            <button type="submit" id="saveSettingsBtn" class="btn-primary">Save</button>
           </div>
         </form>
       </div>

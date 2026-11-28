@@ -1,28 +1,160 @@
 (() => {
+  const tg = window.Telegram?.WebApp;
+  const detectedLang = tg?.initDataUnsafe?.user?.language_code === 'uk' ? 'uk' : 'en';
+
   const DEFAULT_SETTINGS = {
     birthDate: '1985-08-07',
     targetAge: 90,
     endRule: 'birthday', // 'birthday' | 'year_end'
+    lang: detectedLang, // 'en' | 'uk'
   };
 
   const STORAGE_KEY = 'memento_life_tma_v1';
   const MS_PER_DAY = 86400000;
-  const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const MONTHS_FULL = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ];
 
-  // Telegram WebApp wrapper
-  const tg = window.Telegram?.WebApp;
+  // Optional: set your bot/app slug (e.g. 'my_life_countdown_bot/countdown') for deep links
+  const TELEGRAM_APP_PATH = '';
+
+  const I18N = {
+    en: {
+      appTitle: 'Life Countdown',
+      langSwitchBtn: 'UK',
+      useMine: 'Use Mine',
+      viewingShared: (dateStr, age) => `Viewing shared: ${dateStr} • Age ${age}`,
+      remainingUntil: (dateStr) => `TIME REMAINING UNTIL <strong>${dateStr.toUpperCase()}</strong>`,
+      livedSince: (dateStr) => `TIME LIVED SINCE <strong>${dateStr.toUpperCase()}</strong>`,
+      modeRemaining: 'Remaining',
+      modeLived: 'Lived',
+      units: ['YRS', 'MOS', 'DAYS', 'HRS', 'MIN', 'SEC'],
+      daysLeft: 'Days Left',
+      weeksLeft: 'Weeks Left',
+      remainingLabel: 'Remaining',
+      daysLived: 'Days Lived',
+      weeksLived: 'Weeks Lived',
+      livedLabel: 'Lived',
+      weekShort: (w, d) => `${w}w ${d}d`,
+      bornMeta: (dateStr) => `Born ${dateStr}`,
+      livedPctMeta: (pct) => `${pct}% lived`,
+      tabs: { calendar: 'Calendar', years: 'Life Years', weeks: 'Life Weeks', milestones: 'Milestones' },
+      jumps: { birth: 'Birth', today: 'Today', end: 'End Date' },
+      weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      monthsFull: [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December',
+      ],
+      beforeBirth: (d) => `${d} days before your birth.`,
+      afterEnd: (d) => `${d} days after your target end date.`,
+      dayInspector: (dayNum, age, daysLeft, wLeft, dRem) =>
+        `Day #${dayNum} of life (Age ${age}) • ${daysLeft} days (${wLeft}w ${dRem}d) remaining.`,
+      yearsPanelTitle: 'Each square = 1 year of life',
+      legendLived: 'Lived',
+      legendNow: 'Now',
+      legendLeft: 'Left',
+      yearTapTitle: 'Tap a year',
+      yearTapSub: 'Inspect age, dates, and remaining time for any year.',
+      yearStatus: { lived: 'Lived', current: 'Current Year', future: 'Future Year' },
+      yearTitle: (age, y1, y2, status) => `Age ${age} (${y1}–${y2}) • ${status}`,
+      yearSubFuture: (d1, d2, days) => `${d1} → ${d2} • Starts in ${days} days.`,
+      yearSubCurrent: (d1, d2, days) => `${d1} → ${d2} • ${days} days left in this year.`,
+      yearSubLived: (d1, d2) => `${d1} → ${d2} • Completed.`,
+      weeksTitle: (total) => `Each dot = 1 week (${total} weeks total)`,
+      weekTapTitle: 'Tap any week on the grid',
+      weekTapSub: 'See the exact week dates and your age during that week.',
+      weekStatus: { lived: 'Lived', current: 'Current Week', future: 'Future Week' },
+      weekTitle: (r, w, idx, status) => `Year ${r}, Week ${w} (Week #${idx}) • ${status}`,
+      milestonesTitle: 'Key Life Milestones',
+      milestoneDays: (d) => `${d} Days Lived`,
+      milestoneHalf: '50% of Lifespan',
+      milestoneBday: (age) => `${age}th Birthday`,
+      daysAgo: (d) => `${d}d ago`,
+      inDays: (d) => `in ${d}d`,
+      settingsTitle: 'Countdown Settings',
+      fieldLang: 'Language / Мова',
+      fieldBirth: 'Birth Date',
+      fieldAge: 'Target Lifespan (Years)',
+      fieldRule: 'End Date Rule',
+      optRuleBirthday: 'On target birthday (e.g. Aug 7, 2075)',
+      optRuleYearEnd: 'End of target year (day before 91st)',
+      resetBtn: 'Reset Default',
+      saveBtn: 'Save',
+      mainBtnShare: 'Share My Countdown',
+      shareText: (days, weeks, endStr) =>
+        `⏳ I have ${days} days (${weeks} weeks) left until ${endStr}. Check yours:`,
+    },
+    uk: {
+      appTitle: 'Відлік життя',
+      langSwitchBtn: 'EN',
+      useMine: 'Мої дати',
+      viewingShared: (dateStr, age) => `Спільний перегляд: ${dateStr} • ${age} р.`,
+      remainingUntil: (dateStr) => `ЗАЛИШИЛОСЯ ДО <strong>${dateStr.toUpperCase()}</strong>`,
+      livedSince: (dateStr) => `ПРОЖИТО ВІД <strong>${dateStr.toUpperCase()}</strong>`,
+      modeRemaining: 'Залишилось',
+      modeLived: 'Прожито',
+      units: ['РОКІВ', 'МІС', 'ДНІВ', 'ГОД', 'ХВ', 'СЕК'],
+      daysLeft: 'Днів залишилось',
+      weeksLeft: 'Тижнів залишилось',
+      remainingLabel: 'Залишилось',
+      daysLived: 'Днів прожито',
+      weeksLived: 'Тижнів прожито',
+      livedLabel: 'Прожито',
+      weekShort: (w, d) => `${w}т ${d}д`,
+      bornMeta: (dateStr) => `Народження: ${dateStr}`,
+      livedPctMeta: (pct) => `${pct}% прожито`,
+      tabs: { calendar: 'Календар', years: 'Роки життя', weeks: 'Тижні життя', milestones: 'Віхи' },
+      jumps: { birth: 'Народження', today: 'Сьогодні', end: 'Кінець' },
+      weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'],
+      monthsShort: ['січ', 'лют', 'бер', 'квіт', 'трав', 'черв', 'лип', 'серп', 'вер', 'жовт', 'лист', 'груд'],
+      monthsFull: [
+        'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+        'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень',
+      ],
+      beforeBirth: (d) => `${d} днів до вашого народження.`,
+      afterEnd: (d) => `${d} днів після цільової дати.`,
+      dayInspector: (dayNum, age, daysLeft, wLeft, dRem) =>
+        `День #${dayNum} життя (Вік ${age}) • Залишилось ${daysLeft} дн. (${wLeft}т ${dRem}д).`,
+      yearsPanelTitle: 'Кожен квадрат = 1 рік життя',
+      legendLived: 'Прожито',
+      legendNow: 'Зараз',
+      legendLeft: 'Попереду',
+      yearTapTitle: 'Оберіть рік',
+      yearTapSub: 'Натисніть на рік, щоб побачити дати та залишок часу.',
+      yearStatus: { lived: 'Прожито', current: 'Поточний рік', future: 'Майбутній рік' },
+      yearTitle: (age, y1, y2, status) => `Вік ${age} (${y1}–${y2}) • ${status}`,
+      yearSubFuture: (d1, d2, days) => `${d1} → ${d2} • Почнеться через ${days} дн.`,
+      yearSubCurrent: (d1, d2, days) => `${d1} → ${d2} • Залишилось ${days} дн. у цьому році.`,
+      yearSubLived: (d1, d2) => `${d1} → ${d2} • Завершено.`,
+      weeksTitle: (total) => `Кожна крапка = 1 тиждень (усього ${total})`,
+      weekTapTitle: 'Натисніть на будь-який тиждень',
+      weekTapSub: 'Перегляньте точні дати тижня та ваш вік.',
+      weekStatus: { lived: 'Прожито', current: 'Поточний тиждень', future: 'Майбутній тиждень' },
+      weekTitle: (r, w, idx, status) => `Рік ${r}, Тиждень ${w} (Тиждень #${idx}) • ${status}`,
+      milestonesTitle: 'Ключові віхи життя',
+      milestoneDays: (d) => `${d} прожитих днів`,
+      milestoneHalf: '50% тривалості життя',
+      milestoneBday: (age) => `${age}-й день народження`,
+      daysAgo: (d) => `${d} дн. тому`,
+      inDays: (d) => `через ${d} дн.`,
+      settingsTitle: 'Налаштування відліку',
+      fieldLang: 'Мова / Language',
+      fieldBirth: 'Дата народження',
+      fieldAge: 'Цільова тривалість життя (років)',
+      fieldRule: 'Правило кінцевої дати',
+      optRuleBirthday: 'У цільовий день народження (напр. 7 серп 2075)',
+      optRuleYearEnd: 'Кінець цільового року (перед 91-річчям)',
+      resetBtn: 'Скинути',
+      saveBtn: 'Зберегти',
+      mainBtnShare: 'Поділитися відліком',
+      shareText: (days, weeks, endStr) =>
+        `⏳ Мені залишилось ${days} днів (${weeks} тижнів) до ${endStr}. Перевір свій відлік:`,
+    },
+  };
+
   const haptic = {
     tap: () => tg?.HapticFeedback?.impactOccurred?.('light'),
     select: () => tg?.HapticFeedback?.selectionChanged?.(),
     success: () => tg?.HapticFeedback?.notificationOccurred?.('success'),
   };
-
-  // Optional: set your bot/app slug (e.g. 'my_life_countdown_bot/countdown') for deep links
-  const TELEGRAM_APP_PATH = 'my_life_count_bot/live_life';
 
   // State
   let ownSettings = { ...DEFAULT_SETTINGS };
@@ -35,10 +167,9 @@
   let selectedYearIndex = null;
   let selectedWeekIndex = null;
 
-  // DOM helpers
   const $ = (id) => document.getElementById(id);
+  const t = () => I18N[ownSettings.lang] || I18N.en;
 
-  // Date utilities (pure local/UTC calendar helpers to avoid DST off-by-one)
   function parseISODate(str) {
     const [y, m, d] = str.split('-').map(Number);
     return new Date(y, m - 1, d, 0, 0, 0, 0);
@@ -60,11 +191,15 @@
   }
 
   function formatDate(d) {
-    return `${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    const dict = t();
+    if (ownSettings.lang === 'uk') {
+      return `${d.getDate()} ${dict.monthsShort[d.getMonth()]} ${d.getFullYear()}`;
+    }
+    return `${dict.monthsShort[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
   }
 
   function formatNum(n) {
-    return n.toLocaleString('en-US');
+    return n.toLocaleString(ownSettings.lang === 'uk' ? 'uk-UA' : 'en-US');
   }
 
   function getEndDate(cfg) {
@@ -73,7 +208,6 @@
     return new Date(b.getFullYear() + Number(cfg.targetAge) + extraYear, b.getMonth(), b.getDate(), 0, 0, 0, 0);
   }
 
-  // Exact calendar breakdown between two Date objects (start <= end)
   function calendarDiff(start, end) {
     if (end <= start) {
       return { years: 0, months: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -111,7 +245,6 @@
     return { years, months, days, hours, minutes, seconds };
   }
 
-  // Parse shared parameters from Telegram startapp or URL query (?startapp=1985-08-07_90_b)
   function parseSharedParams() {
     const raw =
       tg?.initDataUnsafe?.start_param ||
@@ -133,18 +266,17 @@
     return `${cfg.birthDate}_${cfg.targetAge}_${r}`;
   }
 
-  // Persistence: Telegram CloudStorage with localStorage fallback (private per user)
   function loadSettings(cb) {
     try {
       const local = localStorage.getItem(STORAGE_KEY);
       if (local) ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(local) };
-    } catch (_) { }
+    } catch (_) {}
 
     const applyInitial = () => {
       const shared = parseSharedParams();
       if (shared) {
         isViewingShared = true;
-        settings = shared;
+        settings = { ...shared, lang: ownSettings.lang };
       } else {
         isViewingShared = false;
         settings = { ...ownSettings };
@@ -157,7 +289,7 @@
         if (!err && val) {
           try {
             ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(val) };
-          } catch (_) { }
+          } catch (_) {}
         }
         applyInitial();
       });
@@ -167,29 +299,85 @@
   }
 
   function saveSettings(newSettings) {
-    ownSettings = { ...newSettings };
+    ownSettings = { ...ownSettings, ...newSettings };
     isViewingShared = false;
     settings = { ...ownSettings };
     const raw = JSON.stringify(ownSettings);
     try {
       localStorage.setItem(STORAGE_KEY, raw);
-    } catch (_) { }
+    } catch (_) {}
     if (tg?.CloudStorage?.setItem) {
       try {
         tg.CloudStorage.setItem(STORAGE_KEY, raw);
-      } catch (_) { }
+      } catch (_) {}
     }
   }
 
-  // Ticker & Hero Stats
+  function applyStaticTranslations() {
+    const dict = t();
+    document.documentElement.lang = ownSettings.lang;
+    $('appTitle').textContent = dict.appTitle;
+    $('langToggleBtn').textContent = dict.langSwitchBtn;
+    $('exitSharedBtn').textContent = dict.useMine;
+
+    const unitIds = ['labelYears', 'labelMonths', 'labelDays', 'labelHours', 'labelMins', 'labelSecs'];
+    unitIds.forEach((id, i) => {
+      $(id).textContent = dict.units[i];
+    });
+
+    $('tabCalendar').textContent = dict.tabs.calendar;
+    $('tabYears').textContent = dict.tabs.years;
+    $('tabWeeks').textContent = dict.tabs.weeks;
+    $('tabMilestones').textContent = dict.tabs.milestones;
+
+    $('jumpBirth').textContent = dict.jumps.birth;
+    $('jumpToday').textContent = dict.jumps.today;
+    $('jumpEnd').textContent = dict.jumps.end;
+
+    const weekdaySpans = $('calWeekdays').querySelectorAll('span');
+    dict.weekdays.forEach((wd, i) => {
+      if (weekdaySpans[i]) weekdaySpans[i].textContent = wd;
+    });
+
+    $('yearsPanelTitle').textContent = dict.yearsPanelTitle;
+    document.querySelectorAll('.lbl-lived').forEach((el) => (el.textContent = dict.legendLived));
+    document.querySelectorAll('.lbl-now').forEach((el) => (el.textContent = dict.legendNow));
+    document.querySelectorAll('.lbl-left').forEach((el) => (el.textContent = dict.legendLeft));
+    if (selectedYearIndex === null) {
+      $('yearInspectorTitle').textContent = dict.yearTapTitle;
+      $('yearInspectorSub').textContent = dict.yearTapSub;
+    }
+
+    if (selectedWeekIndex === null) {
+      $('weekInspectorTitle').textContent = dict.weekTapTitle;
+      $('weekInspectorSub').textContent = dict.weekTapSub;
+    }
+
+    $('milestonesPanelTitle').textContent = dict.milestonesTitle;
+
+    $('settingsTitle').textContent = dict.settingsTitle;
+    $('fieldLangLabel').textContent = dict.fieldLang;
+    $('fieldBirthLabel').textContent = dict.fieldBirth;
+    $('fieldAgeLabel').textContent = dict.fieldAge;
+    $('fieldRuleLabel').textContent = dict.fieldRule;
+    $('optRuleBirthday').textContent = dict.optRuleBirthday;
+    $('optRuleYearEnd').textContent = dict.optRuleYearEnd;
+    $('resetSettingsBtn').textContent = dict.resetBtn;
+    $('saveSettingsBtn').textContent = dict.saveBtn;
+
+    if (tg?.MainButton) {
+      tg.MainButton.setText(dict.mainBtnShare);
+    }
+  }
+
   function updateTicker() {
+    const dict = t();
     const now = new Date();
     const birth = parseISODate(settings.birthDate);
     const end = getEndDate(settings);
 
     const totalMs = Math.max(1, end.getTime() - birth.getTime());
     const elapsedMs = Math.max(0, Math.min(totalMs, now.getTime() - birth.getTime()));
-    const remainMs = Math.max(0, end.getTime() - now.getTime());
 
     const livedPct = (elapsedMs / totalMs) * 100;
     const remainPct = Math.max(0, 100 - livedPct);
@@ -209,41 +397,41 @@
     const totalDaysLived = Math.max(0, diffDays(birth, now));
 
     if (countdownMode === 'remaining') {
-      $('countdownModeLabel').innerHTML = `TIME REMAINING UNTIL <strong>${formatDate(end).toUpperCase()}</strong>`;
-      $('toggleModeBtn').textContent = 'Remaining';
+      $('countdownModeLabel').innerHTML = dict.remainingUntil(formatDate(end));
+      $('toggleModeBtn').textContent = dict.modeRemaining;
       const w = Math.floor(totalDaysLeft / 7);
       const d = totalDaysLeft % 7;
       $('statDays').textContent = formatNum(totalDaysLeft);
-      $('statDaysLabel').textContent = 'Days Left';
-      $('statWeeks').textContent = `${formatNum(w)}w ${d}d`;
-      $('statWeeksLabel').textContent = 'Weeks Left';
+      $('statDaysLabel').textContent = dict.daysLeft;
+      $('statWeeks').textContent = dict.weekShort(formatNum(w), d);
+      $('statWeeksLabel').textContent = dict.weeksLeft;
       $('statPercent').textContent = `${remainPct.toFixed(2)}%`;
-      $('statPercentLabel').textContent = 'Remaining';
+      $('statPercentLabel').textContent = dict.remainingLabel;
     } else {
-      $('countdownModeLabel').innerHTML = `TIME LIVED SINCE <strong>${formatDate(birth).toUpperCase()}</strong>`;
-      $('toggleModeBtn').textContent = 'Lived';
+      $('countdownModeLabel').innerHTML = dict.livedSince(formatDate(birth));
+      $('toggleModeBtn').textContent = dict.modeLived;
       const w = Math.floor(totalDaysLived / 7);
       const d = totalDaysLived % 7;
       $('statDays').textContent = formatNum(totalDaysLived);
-      $('statDaysLabel').textContent = 'Days Lived';
-      $('statWeeks').textContent = `${formatNum(w)}w ${d}d`;
-      $('statWeeksLabel').textContent = 'Weeks Lived';
+      $('statDaysLabel').textContent = dict.daysLived;
+      $('statWeeks').textContent = dict.weekShort(formatNum(w), d);
+      $('statWeeksLabel').textContent = dict.weeksLived;
       $('statPercent').textContent = `${livedPct.toFixed(2)}%`;
-      $('statPercentLabel').textContent = 'Lived';
+      $('statPercentLabel').textContent = dict.livedLabel;
     }
 
     $('progressFill').style.width = `${livedPct.toFixed(2)}%`;
-    $('birthDateMeta').textContent = `Born ${formatDate(birth)}`;
-    $('livedPctMeta').textContent = `${livedPct.toFixed(1)}% lived`;
+    $('birthDateMeta').textContent = dict.bornMeta(formatDate(birth));
+    $('livedPctMeta').textContent = dict.livedPctMeta(livedPct.toFixed(1));
   }
 
-  // Monthly Calendar
   function populateCalendarSelectors() {
+    const dict = t();
     const birth = parseISODate(settings.birthDate);
     const end = getEndDate(settings);
 
     const monthSel = $('calMonthSelect');
-    monthSel.innerHTML = MONTHS_FULL.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
+    monthSel.innerHTML = dict.monthsFull.map((m, idx) => `<option value="${idx}">${m}</option>`).join('');
 
     const yearSel = $('calYearSelect');
     const minY = birth.getFullYear();
@@ -268,7 +456,6 @@
 
     const firstDay = new Date(viewYear, viewMonth, 1);
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-    // Monday-first offset (0=Mon .. 6=Sun)
     const startOffset = (firstDay.getDay() + 6) % 7;
 
     const grid = $('calGrid');
@@ -310,6 +497,7 @@
   }
 
   function inspectDate(d) {
+    const dict = t();
     const birth = parseISODate(settings.birthDate);
     const end = getEndDate(settings);
     const daysFromBirth = diffDays(birth, d);
@@ -318,18 +506,22 @@
 
     $('inspectorTitle').textContent = formatDate(d);
     if (daysFromBirth < 0) {
-      $('inspectorSub').textContent = `${formatNum(Math.abs(daysFromBirth))} days before your birth.`;
+      $('inspectorSub').textContent = dict.beforeBirth(formatNum(Math.abs(daysFromBirth)));
     } else if (daysToEnd < 0) {
-      $('inspectorSub').textContent = `${formatNum(Math.abs(daysToEnd))} days after your target end date.`;
+      $('inspectorSub').textContent = dict.afterEnd(formatNum(Math.abs(daysToEnd)));
     } else {
       const wLeft = Math.floor(daysToEnd / 7);
       const dRem = daysToEnd % 7;
-      $('inspectorSub').textContent =
-        `Day #${formatNum(daysFromBirth)} of life (Age ${ageYears}) • ${formatNum(daysToEnd)} days (${formatNum(wLeft)}w ${dRem}d) remaining.`;
+      $('inspectorSub').textContent = dict.dayInspector(
+        formatNum(daysFromBirth),
+        ageYears,
+        formatNum(daysToEnd),
+        formatNum(wLeft),
+        dRem
+      );
     }
   }
 
-  // Life Years Grid
   function renderYearsGrid() {
     const birth = parseISODate(settings.birthDate);
     const now = new Date();
@@ -365,29 +557,40 @@
 
       grid.appendChild(box);
     }
-  }
 
-  function inspectYear(age, birth, now) {
-    const yStart = new Date(birth.getFullYear() + age, birth.getMonth(), birth.getDate());
-    const yEnd = new Date(birth.getFullYear() + age + 1, birth.getMonth(), birth.getDate());
-    const status = now >= yEnd ? 'Lived' : now >= yStart ? 'Current Year' : 'Future Year';
-    const daysToStart = diffDays(now, yStart);
-
-    $('yearInspectorTitle').textContent = `Age ${age} (${yStart.getFullYear()}–${yEnd.getFullYear()}) • ${status}`;
-    if (status === 'Future Year') {
-      $('yearInspectorSub').textContent = `${formatDate(yStart)} → ${formatDate(yEnd)} • Starts in ${formatNum(daysToStart)} days.`;
-    } else if (status === 'Current Year') {
-      const leftInYear = diffDays(now, yEnd);
-      $('yearInspectorSub').textContent = `${formatDate(yStart)} → ${formatDate(yEnd)} • ${leftInYear} days left in this year.`;
-    } else {
-      $('yearInspectorSub').textContent = `${formatDate(yStart)} → ${formatDate(yEnd)} • Completed.`;
+    if (selectedYearIndex !== null) {
+      inspectYear(selectedYearIndex, birth, now);
     }
   }
 
-  // Life Weeks Canvas
+  function inspectYear(age, birth, now) {
+    const dict = t();
+    const yStart = new Date(birth.getFullYear() + age, birth.getMonth(), birth.getDate());
+    const yEnd = new Date(birth.getFullYear() + age + 1, birth.getMonth(), birth.getDate());
+    const statusKey = now >= yEnd ? 'lived' : now >= yStart ? 'current' : 'future';
+    const daysToStart = diffDays(now, yStart);
+
+    $('yearInspectorTitle').textContent = dict.yearTitle(
+      age,
+      yStart.getFullYear(),
+      yEnd.getFullYear(),
+      dict.yearStatus[statusKey]
+    );
+
+    if (statusKey === 'future') {
+      $('yearInspectorSub').textContent = dict.yearSubFuture(formatDate(yStart), formatDate(yEnd), formatNum(daysToStart));
+    } else if (statusKey === 'current') {
+      const leftInYear = diffDays(now, yEnd);
+      $('yearInspectorSub').textContent = dict.yearSubCurrent(formatDate(yStart), formatDate(yEnd), formatNum(leftInYear));
+    } else {
+      $('yearInspectorSub').textContent = dict.yearSubLived(formatDate(yStart), formatDate(yEnd));
+    }
+  }
+
   let weeksLayout = null;
 
   function renderWeeksCanvas() {
+    const dict = t();
     const canvas = $('weeksCanvas');
     const wrap = canvas.parentElement;
     const birth = parseISODate(settings.birthDate);
@@ -443,11 +646,12 @@
     }
 
     weeksLayout = { cols, rows, cell, offsetX, birth, livedWeeks };
-    $('weeksTitle').textContent = `Each dot = 1 week (${formatNum(rows * cols)} weeks total)`;
+    $('weeksTitle').textContent = dict.weeksTitle(formatNum(rows * cols));
   }
 
   function handleWeekTap(e) {
     if (!weeksLayout) return;
+    const dict = t();
     const canvas = $('weeksCanvas');
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left - weeksLayout.offsetX;
@@ -464,13 +668,13 @@
 
     const wStart = new Date(weeksLayout.birth.getTime() + idx * 7 * MS_PER_DAY);
     const wEnd = new Date(wStart.getTime() + 6 * MS_PER_DAY);
-    const status = idx < weeksLayout.livedWeeks ? 'Lived' : idx === weeksLayout.livedWeeks ? 'Current Week' : 'Future Week';
-    $('weekInspectorTitle').textContent = `Year ${r}, Week ${c + 1} (Week #${formatNum(idx + 1)}) • ${status}`;
+    const statusKey = idx < weeksLayout.livedWeeks ? 'lived' : idx === weeksLayout.livedWeeks ? 'current' : 'future';
+    $('weekInspectorTitle').textContent = dict.weekTitle(r, c + 1, formatNum(idx + 1), dict.weekStatus[statusKey]);
     $('weekInspectorSub').textContent = `${formatDate(wStart)} – ${formatDate(wEnd)}`;
   }
 
-  // Milestones
   function renderMilestones() {
+    const dict = t();
     const birth = parseISODate(settings.birthDate);
     const end = getEndDate(settings);
     const now = new Date();
@@ -478,22 +682,19 @@
 
     const items = [];
 
-    // Day-count milestones
     [10000, 15000, 20000, 25000, 30000].forEach((d) => {
       if (d < totalDays) {
         const dt = new Date(birth.getFullYear(), birth.getMonth(), birth.getDate() + d);
-        items.push({ name: `${formatNum(d)} Days Lived`, date: dt });
+        items.push({ name: dict.milestoneDays(formatNum(d)), date: dt });
       }
     });
 
-    // Halfway mark
     const halfDate = new Date(birth.getFullYear(), birth.getMonth(), birth.getDate() + Math.floor(totalDays / 2));
-    items.push({ name: '50% of Lifespan', date: halfDate });
+    items.push({ name: dict.milestoneHalf, date: halfDate });
 
-    // Decade birthdays
     for (let age = 40; age <= Number(settings.targetAge); age += 10) {
       const dt = new Date(birth.getFullYear() + age, birth.getMonth(), birth.getDate());
-      items.push({ name: `${age}th Birthday`, date: dt });
+      items.push({ name: dict.milestoneBday(age), date: dt });
     }
 
     items.sort((a, b) => a.date - b.date);
@@ -511,19 +712,19 @@
           <div class="milestone-name">${m.name}</div>
           <div class="milestone-date">${formatDate(m.date)}</div>
         </div>
-        <div class="milestone-delta">${passed ? `${formatNum(Math.abs(delta))}d ago` : `in ${formatNum(delta)}d`}</div>
+        <div class="milestone-delta">${passed ? dict.daysAgo(formatNum(Math.abs(delta))) : dict.inDays(formatNum(delta))}</div>
       `;
       list.appendChild(el);
     });
   }
 
-  // Telegram MainButton (Share Countdown with deep-link params)
   function setupTelegramMainButton() {
     if (!tg?.MainButton) return;
-    tg.MainButton.setText('Share My Countdown');
+    tg.MainButton.setText(t().mainBtnShare);
     tg.MainButton.show();
     tg.MainButton.onClick(() => {
       haptic.tap();
+      const dict = t();
       const now = new Date();
       const end = getEndDate(settings);
       const daysLeft = Math.max(0, diffDays(now, end));
@@ -532,27 +733,41 @@
       const shareUrl = TELEGRAM_APP_PATH
         ? `https://t.me/${TELEGRAM_APP_PATH}?startapp=${param}`
         : `${window.location.origin}${window.location.pathname}?startapp=${param}`;
-      const text = `⏳ I have ${formatNum(daysLeft)} days (${formatNum(weeksLeft)} weeks) left until ${formatDate(end)}. Check yours:`;
+      const text = dict.shareText(formatNum(daysLeft), formatNum(weeksLeft), formatDate(end));
       tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`);
     });
   }
 
-  // Event wiring
   function bindEvents() {
+    $('langToggleBtn').addEventListener('click', () => {
+      haptic.tap();
+      const nextLang = ownSettings.lang === 'uk' ? 'en' : 'uk';
+      ownSettings.lang = nextLang;
+      settings.lang = nextLang;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ownSettings));
+      } catch (_) {}
+      if (tg?.CloudStorage?.setItem) {
+        try {
+          tg.CloudStorage.setItem(STORAGE_KEY, JSON.stringify(ownSettings));
+        } catch (_) {}
+      }
+      refreshAll();
+    });
+
     $('toggleModeBtn').addEventListener('click', () => {
       haptic.tap();
       countdownMode = countdownMode === 'remaining' ? 'lived' : 'remaining';
       updateTicker();
     });
 
-    // Tabs
     document.querySelectorAll('.tab').forEach((tab) => {
       tab.addEventListener('click', () => {
         haptic.select();
         const target = tab.dataset.tab;
-        document.querySelectorAll('.tab').forEach((t) => {
-          t.classList.toggle('active', t === tab);
-          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        document.querySelectorAll('.tab').forEach((tEl) => {
+          tEl.classList.toggle('active', tEl === tab);
+          tEl.setAttribute('aria-selected', tEl === tab ? 'true' : 'false');
         });
         document.querySelectorAll('.panel').forEach((p) => {
           p.classList.toggle('active', p.id === `panel-${target}`);
@@ -561,7 +776,6 @@
       });
     });
 
-    // Calendar navigation
     $('prevMonthBtn').addEventListener('click', () => {
       haptic.select();
       viewMonth -= 1;
@@ -610,13 +824,11 @@
       });
     });
 
-    // Weeks canvas tap
     $('weeksCanvas').addEventListener('click', handleWeekTap);
     window.addEventListener('resize', () => {
       if ($('panel-weeks').classList.contains('active')) renderWeeksCanvas();
     });
 
-    // Exit shared preview banner
     $('exitSharedBtn').addEventListener('click', () => {
       haptic.tap();
       isViewingShared = false;
@@ -624,9 +836,9 @@
       refreshAll();
     });
 
-    // Settings Modal
     const openModal = () => {
       haptic.tap();
+      $('inputLang').value = ownSettings.lang;
       $('inputBirthDate').value = ownSettings.birthDate;
       $('inputTargetAge').value = ownSettings.targetAge;
       $('inputEndRule').value = ownSettings.endRule;
@@ -652,6 +864,7 @@
       e.preventDefault();
       haptic.success();
       saveSettings({
+        lang: $('inputLang').value === 'uk' ? 'uk' : 'en',
         birthDate: $('inputBirthDate').value || DEFAULT_SETTINGS.birthDate,
         targetAge: Math.max(1, Math.min(150, Number($('inputTargetAge').value) || 90)),
         endRule: $('inputEndRule').value || 'birthday',
@@ -665,7 +878,7 @@
     const banner = $('sharedBanner');
     if (isViewingShared) {
       const b = parseISODate(settings.birthDate);
-      $('sharedBannerText').textContent = `Viewing shared: ${formatDate(b)} • Age ${settings.targetAge}`;
+      $('sharedBannerText').textContent = t().viewingShared(formatDate(b), settings.targetAge);
       banner.classList.remove('hidden');
     } else {
       banner.classList.add('hidden');
@@ -673,6 +886,7 @@
   }
 
   function refreshAll() {
+    applyStaticTranslations();
     updateSharedBanner();
     updateTicker();
     populateCalendarSelectors();
