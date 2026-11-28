@@ -1,29 +1,25 @@
-# Life Countdown — Telegram Mini App
+# Відлік життя / Life Countdown — Telegram Mini App
 
-An interactive **Memento Mori / Life Countdown** Telegram Mini App with a live second-by-second ticking countdown, interactive monthly calendar, 90-year life grid, 4,680-week canvas, and milestone tracker.
+An interactive **Memento Mori / Life Countdown** Telegram Mini App (Ukrainian default + English switcher) with:
+- **Live Ticking Countdown:** Years, months, days, hours, minutes, and seconds ticking down in real time.
+- **Relatable Life Counters:** Summers, weekends, and New Years remaining (or lived).
+- **Mandatory Personal Onboarding:** New users enter their own Date of Birth and Target Age on first launch, stored privately in `tg.CloudStorage` / `localStorage`.
+- **Interactive Calendar & Personal Goals:** Jump to Birth / Today / End Date, inspect any day, and save personal bucket-list goals on any date.
+- **Life Years & Life Weeks:** Interactive 90-year grid and 52-week/year canvas.
+- **Shareable Visual Card:** Export a 1080×1080 dark-mode PNG summary card for Telegram Stories or chats.
+- **Native Telegram & Browser Sharing:** Uses `tg.MainButton` inside Telegram and a fallback **Share** button in regular browsers.
 
-Default configuration:
-- **Birth Date:** August 7, 1985
-- **Target Lifespan:** 90 years (**August 7, 2075**)
+## Native Deep Links (`TELEGRAM_APP_PATH`)
+In `app.js`, set:
+```js
+const TELEGRAM_APP_PATH = 'your_bot_username/your_app_name';
+```
+(using the short name you created with `/newapp` in `@BotFather`) so shared links open directly inside Telegram (`https://t.me/your_bot/your_app?startapp=...`).
 
-## Features
-- **Live Ticking Countdown:** Years, months, days, hours, minutes, and seconds ticking down in real time, plus total days, weeks, and percentage remaining (with a toggle to view time lived).
-- **Interactive Calendar:** Browse any month from birth to target end date, jump to Birth / Today / End Date, and tap any day to see how many days remain from that date.
-- **Life Years & Life Weeks:** Tap any year (0–89) or any week dot on the 52-week/year canvas to inspect exact dates.
-- **Telegram Native UX:** Adapts to Telegram theme colors (`tg.themeParams`), uses `tg.HapticFeedback`, `tg.MainButton` for sharing, and `tg.CloudStorage` to sync custom settings across devices.
-
-## How to Deploy as a Telegram Mini App
-
-Telegram Mini Apps require an **HTTPS** URL.
-
-### 1. Host the static files
-Deploy this folder (`index.html`, `styles.css`, `app.js`) to any free HTTPS static host:
-- **GitHub Pages**, **Cloudflare Pages**, **Vercel**, or **Netlify**
-- Or test locally with `npx serve .` + `ngrok http 3000`
-
-### 2. Connect to your Telegram Bot
-1. Open [@BotFather](https://t.me/BotFather) in Telegram.
-2. Create a bot with `/newbot` (or pick an existing bot).
-3. Run `/newapp` (or `/mybots` → select bot → **Bot Settings** → **Menu Button** → **Configure Menu Button**).
-4. Paste your HTTPS URL (e.g. `https://your-domain.vercel.app`).
-5. Open your bot in Telegram and tap the Menu button (or launch the Mini App link `https://t.me/<your_bot>/<app_name>`).
+## Optional Weekly Monday Digest Bot (Cloudflare Worker)
+See `cloudflare-worker/worker.js` and `cloudflare-worker/wrangler.toml` for a free-tier Cloudflare Worker webhook + Monday Cron trigger (`0 6 * * 1`):
+1. Create a KV namespace: `npx wrangler kv namespace create SUBSCRIBERS` and put its ID in `wrangler.toml`.
+2. Set your bot token: `npx wrangler secret put BOT_TOKEN`.
+3. Deploy: `npx wrangler deploy`.
+4. Set Telegram webhook:
+   `https://api.telegram.org/bot<BOT_TOKEN>/setWebhook?url=https://<your-worker>.workers.dev`

@@ -1,5 +1,6 @@
 (() => {
   const tg = window.Telegram?.WebApp;
+  const isTelegramEnv = Boolean(tg && tg.initData);
 
   const DEFAULT_SETTINGS = {
     birthDate: '1985-08-07',
@@ -9,9 +10,10 @@
   };
 
   const STORAGE_KEY = 'memento_life_tma_v2';
+  const GOALS_KEY = 'memento_life_goals_v1';
   const MS_PER_DAY = 86400000;
 
-  // Optional: set your bot/app slug (e.g. 'my_life_countdown_bot/countdown') for deep links
+  // Set your @BotFather /newapp slug here (e.g. 'my_life_countdown_bot/countdown') for native Telegram deep links
   const TELEGRAM_APP_PATH = '';
 
   const I18N = {
@@ -36,6 +38,12 @@
       weeksLived: 'Тижнів прожито',
       livedLabel: 'Прожито',
       weekShort: (w, d) => `${w}т ${d}д`,
+      relSummers: (n, lived) => (lived ? `☀️ ${n} літ прожито` : `☀️ ~${n} літ`),
+      relWeekends: (n, lived) => (lived ? `🌅 ${n} вихідних` : `🌅 ~${n} вихідних`),
+      relNewYears: (n, lived) => (lived ? `✨ ${n} Нових років` : `✨ ~${n} Нових років`),
+      exportCardBtn: '🖼 Зберегти картку',
+      browserShareBtn: '🔗 Поділитися',
+      copiedLink: '✓ Посилання скопійовано',
       bornMeta: (dateStr) => `Народження: ${dateStr}`,
       livedPctMeta: (pct) => `${pct}% прожито`,
       tabs: { calendar: 'Календар', years: 'Роки життя', weeks: 'Тижні життя', milestones: 'Віхи' },
@@ -50,6 +58,14 @@
       afterEnd: (d) => `${d} днів після цільової дати.`,
       dayInspector: (dayNum, age, daysLeft, wLeft, dRem) =>
         `День #${dayNum} життя (Вік ${age}) • Залишилось ${daysLeft} дн. (${wLeft}т ${dRem}д).`,
+      addGoalShort: '+ Ціль',
+      addGoalTab: '+ Додати ціль',
+      goalModalTitle: 'Нова життєва ціль',
+      fieldGoalTitle: 'Назва цілі',
+      goalPlaceholder: 'Наприклад: Подорож до Японії',
+      fieldGoalDate: 'Дата',
+      cancelBtn: 'Скасувати',
+      addBtn: 'Додати',
       yearsPanelTitle: 'Кожен квадрат = 1 рік життя',
       legendLived: 'Прожито',
       legendNow: 'Зараз',
@@ -66,7 +82,7 @@
       weekTapSub: 'Перегляньте точні дати тижня та ваш вік.',
       weekStatus: { lived: 'Прожито', current: 'Поточний тиждень', future: 'Майбутній тиждень' },
       weekTitle: (r, w, idx, status) => `Рік ${r}, Тиждень ${w} (Тиждень #${idx}) • ${status}`,
-      milestonesTitle: 'Ключові віхи життя',
+      milestonesTitle: 'Ключові віхи та цілі',
       milestoneDays: (d) => `${d} прожитих днів`,
       milestoneHalf: '50% тривалості життя',
       milestoneBday: (age) => `${age}-й день народження`,
@@ -75,7 +91,7 @@
       settingsTitle: 'Налаштування відліку',
       fieldLang: 'Мова / Language',
       fieldBirth: 'Дата народження',
-      fieldAge: 'Цільова тривалість життя (років)',
+      fieldAge: 'До скількох років плануєте жити',
       fieldRule: 'Правило кінцевої дати',
       optRuleBirthday: 'У цільовий день народження (напр. 7 серп 2075)',
       optRuleYearEnd: 'Кінець цільового року (перед 91-річчям)',
@@ -84,6 +100,10 @@
       mainBtnShare: 'Поділитися відліком',
       shareText: (days, weeks, endStr) =>
         `⏳ Мені залишилось ${days} днів (${weeks} тижнів) до ${endStr}. Перевір свій відлік:`,
+      cardTitle: 'ВІДЛІК ЖИТТЯ',
+      cardDaysLeft: 'ДНІВ ЗАЛИШИЛОСЬ',
+      cardWeeksLeft: 'ТИЖНІВ ЗАЛИШИЛОСЬ',
+      cardLived: (pct) => `${pct}% прожито`,
     },
     en: {
       appTitle: 'Life Countdown',
@@ -106,6 +126,12 @@
       weeksLived: 'Weeks Lived',
       livedLabel: 'Lived',
       weekShort: (w, d) => `${w}w ${d}d`,
+      relSummers: (n, lived) => (lived ? `☀️ ${n} summers lived` : `☀️ ~${n} summers`),
+      relWeekends: (n, lived) => (lived ? `🌅 ${n} weekends` : `🌅 ~${n} weekends`),
+      relNewYears: (n, lived) => (lived ? `✨ ${n} New Years` : `✨ ~${n} New Years`),
+      exportCardBtn: '🖼 Save Card',
+      browserShareBtn: '🔗 Share',
+      copiedLink: '✓ Link Copied',
       bornMeta: (dateStr) => `Born ${dateStr}`,
       livedPctMeta: (pct) => `${pct}% lived`,
       tabs: { calendar: 'Calendar', years: 'Life Years', weeks: 'Life Weeks', milestones: 'Milestones' },
@@ -120,6 +146,14 @@
       afterEnd: (d) => `${d} days after your target end date.`,
       dayInspector: (dayNum, age, daysLeft, wLeft, dRem) =>
         `Day #${dayNum} of life (Age ${age}) • ${daysLeft} days (${wLeft}w ${dRem}d) remaining.`,
+      addGoalShort: '+ Goal',
+      addGoalTab: '+ Add Goal',
+      goalModalTitle: 'New Life Goal',
+      fieldGoalTitle: 'Goal Title',
+      goalPlaceholder: 'e.g. Visit Japan',
+      fieldGoalDate: 'Date',
+      cancelBtn: 'Cancel',
+      addBtn: 'Add',
       yearsPanelTitle: 'Each square = 1 year of life',
       legendLived: 'Lived',
       legendNow: 'Now',
@@ -136,7 +170,7 @@
       weekTapSub: 'See the exact week dates and your age during that week.',
       weekStatus: { lived: 'Lived', current: 'Current Week', future: 'Future Week' },
       weekTitle: (r, w, idx, status) => `Year ${r}, Week ${w} (Week #${idx}) • ${status}`,
-      milestonesTitle: 'Key Life Milestones',
+      milestonesTitle: 'Key Life Milestones & Goals',
       milestoneDays: (d) => `${d} Days Lived`,
       milestoneHalf: '50% of Lifespan',
       milestoneBday: (age) => `${age}th Birthday`,
@@ -145,7 +179,7 @@
       settingsTitle: 'Countdown Settings',
       fieldLang: 'Language / Мова',
       fieldBirth: 'Birth Date',
-      fieldAge: 'Target Lifespan (Years)',
+      fieldAge: 'Target Age (Years)',
       fieldRule: 'End Date Rule',
       optRuleBirthday: 'On target birthday (e.g. Aug 7, 2075)',
       optRuleYearEnd: 'End of target year (day before 91st)',
@@ -154,6 +188,10 @@
       mainBtnShare: 'Share My Countdown',
       shareText: (days, weeks, endStr) =>
         `⏳ I have ${days} days (${weeks} weeks) left until ${endStr}. Check yours:`,
+      cardTitle: 'LIFE COUNTDOWN',
+      cardDaysLeft: 'DAYS REMAINING',
+      cardWeeksLeft: 'WEEKS REMAINING',
+      cardLived: (pct) => `${pct}% lived`,
     },
   };
 
@@ -165,6 +203,7 @@
 
   let ownSettings = { ...DEFAULT_SETTINGS };
   let settings = { ...DEFAULT_SETTINGS };
+  let goals = []; // [{ id, title, date }]
   let hasConfigured = false;
   let isViewingShared = false;
   let isOnboarding = false;
@@ -214,6 +253,19 @@
     const b = parseISODate(cfg.birthDate);
     const extraYear = cfg.endRule === 'year_end' ? 1 : 0;
     return new Date(b.getFullYear() + Number(cfg.targetAge) + extraYear, b.getMonth(), b.getDate(), 0, 0, 0, 0);
+  }
+
+  function countSeasonalMilestones(start, end) {
+    if (end <= start) return { summers: 0, newYears: 0 };
+    let summers = 0;
+    let newYears = 0;
+    for (let y = start.getFullYear(); y <= end.getFullYear(); y++) {
+      const summer = new Date(y, 5, 21); // June 21
+      if (summer > start && summer <= end) summers += 1;
+      const ny = new Date(y, 0, 1); // Jan 1
+      if (ny > start && ny <= end) newYears += 1;
+    }
+    return { summers, newYears };
   }
 
   function calendarDiff(start, end) {
@@ -274,40 +326,67 @@
     return `${cfg.birthDate}_${cfg.targetAge}_${r}`;
   }
 
-  function loadSettings(cb) {
+  function buildShareUrl(cfg) {
+    const param = encodeShareParam(cfg);
+    return TELEGRAM_APP_PATH
+      ? `https://t.me/${TELEGRAM_APP_PATH}?startapp=${param}`
+      : `${window.location.origin}${window.location.pathname}?startapp=${param}`;
+  }
+
+  function storageGet(key, cb) {
+    let localVal = null;
     try {
-      const local = localStorage.getItem(STORAGE_KEY);
-      if (local) {
-        ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(local) };
-        hasConfigured = true;
-      }
+      localVal = localStorage.getItem(key);
     } catch (_) {}
 
-    const applyInitial = () => {
-      const shared = parseSharedParams();
-      if (shared) {
-        isViewingShared = true;
-        settings = { ...shared, lang: ownSettings.lang };
-      } else {
-        isViewingShared = false;
-        settings = { ...ownSettings };
-      }
-      cb();
-    };
-
     if (tg?.CloudStorage?.getItem) {
-      tg.CloudStorage.getItem(STORAGE_KEY, (err, val) => {
-        if (!err && val) {
-          try {
-            ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(val) };
-            hasConfigured = true;
-          } catch (_) {}
-        }
-        applyInitial();
+      tg.CloudStorage.getItem(key, (err, val) => {
+        cb(!err && val ? val : localVal);
       });
     } else {
-      applyInitial();
+      cb(localVal);
     }
+  }
+
+  function storageSet(key, val) {
+    try {
+      localStorage.setItem(key, val);
+    } catch (_) {}
+    if (tg?.CloudStorage?.setItem) {
+      try {
+        tg.CloudStorage.setItem(key, val);
+      } catch (_) {}
+    }
+  }
+
+  function loadAllData(cb) {
+    storageGet(STORAGE_KEY, (settingsRaw) => {
+      if (settingsRaw) {
+        try {
+          ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(settingsRaw) };
+          hasConfigured = true;
+        } catch (_) {}
+      }
+
+      storageGet(GOALS_KEY, (goalsRaw) => {
+        if (goalsRaw) {
+          try {
+            const parsed = JSON.parse(goalsRaw);
+            if (Array.isArray(parsed)) goals = parsed;
+          } catch (_) {}
+        }
+
+        const shared = parseSharedParams();
+        if (shared) {
+          isViewingShared = true;
+          settings = { ...shared, lang: ownSettings.lang };
+        } else {
+          isViewingShared = false;
+          settings = { ...ownSettings };
+        }
+        cb();
+      });
+    });
   }
 
   function saveSettings(newSettings) {
@@ -315,15 +394,11 @@
     hasConfigured = true;
     isViewingShared = false;
     settings = { ...ownSettings };
-    const raw = JSON.stringify(ownSettings);
-    try {
-      localStorage.setItem(STORAGE_KEY, raw);
-    } catch (_) {}
-    if (tg?.CloudStorage?.setItem) {
-      try {
-        tg.CloudStorage.setItem(STORAGE_KEY, raw);
-      } catch (_) {}
-    }
+    storageSet(STORAGE_KEY, JSON.stringify(ownSettings));
+  }
+
+  function saveGoals() {
+    storageSet(GOALS_KEY, JSON.stringify(goals));
   }
 
   function applyStaticTranslations() {
@@ -338,6 +413,9 @@
       $(id).textContent = dict.units[i];
     });
 
+    $('exportCardBtn').textContent = dict.exportCardBtn;
+    $('browserShareBtn').textContent = dict.browserShareBtn;
+
     $('tabCalendar').textContent = dict.tabs.calendar;
     $('tabYears').textContent = dict.tabs.years;
     $('tabWeeks').textContent = dict.tabs.weeks;
@@ -346,6 +424,9 @@
     $('jumpBirth').textContent = dict.jumps.birth;
     $('jumpToday').textContent = dict.jumps.today;
     $('jumpEnd').textContent = dict.jumps.end;
+
+    $('addGoalFromCalBtn').textContent = dict.addGoalShort;
+    $('addGoalFromTabBtn').textContent = dict.addGoalTab;
 
     const weekdaySpans = $('calWeekdays').querySelectorAll('span');
     dict.weekdays.forEach((wd, i) => {
@@ -379,6 +460,13 @@
     $('resetSettingsBtn').textContent = dict.resetBtn;
     $('saveSettingsBtn').textContent = isOnboarding ? dict.startBtn : dict.saveBtn;
 
+    $('goalModalTitle').textContent = dict.goalModalTitle;
+    $('fieldGoalTitleLabel').textContent = dict.fieldGoalTitle;
+    $('inputGoalTitle').placeholder = dict.goalPlaceholder;
+    $('fieldGoalDateLabel').textContent = dict.fieldGoalDate;
+    $('cancelGoalBtn').textContent = dict.cancelBtn;
+    $('saveGoalBtn').textContent = dict.addBtn;
+
     if (tg?.MainButton) {
       tg.MainButton.setText(dict.mainBtnShare);
     }
@@ -396,9 +484,8 @@
     const livedPct = (elapsedMs / totalMs) * 100;
     const remainPct = Math.max(0, 100 - livedPct);
 
-    const breakdown = countdownMode === 'remaining'
-      ? calendarDiff(now, end)
-      : calendarDiff(birth, now);
+    const isLivedMode = countdownMode === 'lived';
+    const breakdown = isLivedMode ? calendarDiff(birth, now) : calendarDiff(now, end);
 
     $('tickYears').textContent = String(breakdown.years).padStart(2, '0');
     $('tickMonths').textContent = String(breakdown.months).padStart(2, '0');
@@ -409,12 +496,13 @@
 
     const totalDaysLeft = Math.max(0, diffDays(now, end));
     const totalDaysLived = Math.max(0, diffDays(birth, now));
+    const activeDays = isLivedMode ? totalDaysLived : totalDaysLeft;
+    const w = Math.floor(activeDays / 7);
+    const d = activeDays % 7;
 
-    if (countdownMode === 'remaining') {
+    if (!isLivedMode) {
       $('countdownModeLabel').innerHTML = dict.remainingUntil(formatDate(end));
       $('toggleModeBtn').textContent = dict.modeRemaining;
-      const w = Math.floor(totalDaysLeft / 7);
-      const d = totalDaysLeft % 7;
       $('statDays').textContent = formatNum(totalDaysLeft);
       $('statDaysLabel').textContent = dict.daysLeft;
       $('statWeeks').textContent = dict.weekShort(formatNum(w), d);
@@ -424,8 +512,6 @@
     } else {
       $('countdownModeLabel').innerHTML = dict.livedSince(formatDate(birth));
       $('toggleModeBtn').textContent = dict.modeLived;
-      const w = Math.floor(totalDaysLived / 7);
-      const d = totalDaysLived % 7;
       $('statDays').textContent = formatNum(totalDaysLived);
       $('statDaysLabel').textContent = dict.daysLived;
       $('statWeeks').textContent = dict.weekShort(formatNum(w), d);
@@ -433,6 +519,13 @@
       $('statPercent').textContent = `${livedPct.toFixed(2)}%`;
       $('statPercentLabel').textContent = dict.livedLabel;
     }
+
+    const seasonal = isLivedMode
+      ? countSeasonalMilestones(birth, now)
+      : countSeasonalMilestones(now, end);
+    $('relSummers').textContent = dict.relSummers(formatNum(seasonal.summers), isLivedMode);
+    $('relWeekends').textContent = dict.relWeekends(formatNum(w), isLivedMode);
+    $('relNewYears').textContent = dict.relNewYears(formatNum(seasonal.newYears), isLivedMode);
 
     $('progressFill').style.width = `${livedPct.toFixed(2)}%`;
     $('birthDateMeta').textContent = dict.bornMeta(formatDate(birth));
@@ -464,6 +557,7 @@
     const todayStr = toISODate(today);
     const birthStr = toISODate(birth);
     const endStr = toISODate(end);
+    const goalDates = new Set(goals.map((g) => g.date));
 
     $('calMonthSelect').value = String(viewMonth);
     $('calYearSelect').value = String(viewYear);
@@ -498,6 +592,7 @@
         cell.classList.add('birthday');
       }
       if (iso === endStr) cell.classList.add('endday');
+      if (goalDates.has(iso)) cell.classList.add('hasgoal');
 
       cell.addEventListener('click', () => {
         haptic.select();
@@ -534,6 +629,32 @@
         dRem
       );
     }
+
+    const iso = toISODate(d);
+    const dayGoals = goals.filter((g) => g.date === iso);
+    const list = $('dayGoalsList');
+    list.innerHTML = '';
+    dayGoals.forEach((g) => {
+      const row = document.createElement('div');
+      row.className = 'day-goal-pill';
+      const titleSpan = document.createElement('span');
+      titleSpan.textContent = `🎯 ${g.title}`;
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'goal-del-btn';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', () => deleteGoal(g.id));
+      row.appendChild(titleSpan);
+      row.appendChild(delBtn);
+      list.appendChild(row);
+    });
+  }
+
+  function deleteGoal(id) {
+    haptic.tap();
+    goals = goals.filter((g) => g.id !== id);
+    saveGoals();
+    refreshAll();
   }
 
   function renderYearsGrid() {
@@ -699,17 +820,21 @@
     [10000, 15000, 20000, 25000, 30000].forEach((d) => {
       if (d < totalDays) {
         const dt = new Date(birth.getFullYear(), birth.getMonth(), birth.getDate() + d);
-        items.push({ name: dict.milestoneDays(formatNum(d)), date: dt });
+        items.push({ name: dict.milestoneDays(formatNum(d)), date: dt, isGoal: false });
       }
     });
 
     const halfDate = new Date(birth.getFullYear(), birth.getMonth(), birth.getDate() + Math.floor(totalDays / 2));
-    items.push({ name: dict.milestoneHalf, date: halfDate });
+    items.push({ name: dict.milestoneHalf, date: halfDate, isGoal: false });
 
     for (let age = 40; age <= Number(settings.targetAge); age += 10) {
       const dt = new Date(birth.getFullYear() + age, birth.getMonth(), birth.getDate());
-      items.push({ name: dict.milestoneBday(age), date: dt });
+      items.push({ name: dict.milestoneBday(age), date: dt, isGoal: false });
     }
+
+    goals.forEach((g) => {
+      items.push({ id: g.id, name: `🎯 ${g.title}`, date: parseISODate(g.date), isGoal: true });
+    });
 
     items.sort((a, b) => a.date - b.date);
 
@@ -720,16 +845,173 @@
       const delta = diffDays(now, m.date);
       const passed = delta < 0;
       const el = document.createElement('div');
-      el.className = `milestone-item ${passed ? 'passed' : ''}`;
-      el.innerHTML = `
-        <div>
-          <div class="milestone-name">${m.name}</div>
-          <div class="milestone-date">${formatDate(m.date)}</div>
-        </div>
-        <div class="milestone-delta">${passed ? dict.daysAgo(formatNum(Math.abs(delta))) : dict.inDays(formatNum(delta))}</div>
-      `;
+      el.className = `milestone-item ${passed ? 'passed' : ''} ${m.isGoal ? 'goal' : ''}`;
+
+      const left = document.createElement('div');
+      const nameEl = document.createElement('div');
+      nameEl.className = 'milestone-name';
+      nameEl.textContent = m.name;
+      const dateEl = document.createElement('div');
+      dateEl.className = 'milestone-date';
+      dateEl.textContent = formatDate(m.date);
+      left.appendChild(nameEl);
+      left.appendChild(dateEl);
+
+      const right = document.createElement('div');
+      right.className = 'milestone-right';
+      const deltaEl = document.createElement('div');
+      deltaEl.className = 'milestone-delta';
+      deltaEl.textContent = passed ? dict.daysAgo(formatNum(Math.abs(delta))) : dict.inDays(formatNum(delta));
+      right.appendChild(deltaEl);
+
+      if (m.isGoal) {
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'goal-del-btn';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', () => deleteGoal(m.id));
+        right.appendChild(delBtn);
+      }
+
+      el.appendChild(left);
+      el.appendChild(right);
       list.appendChild(el);
     });
+  }
+
+  // Generate Shareable PNG Summary Card
+  async function exportSummaryCard() {
+    haptic.tap();
+    const dict = t();
+    const now = new Date();
+    const birth = parseISODate(settings.birthDate);
+    const end = getEndDate(settings);
+
+    const totalMs = Math.max(1, end.getTime() - birth.getTime());
+    const elapsedMs = Math.max(0, Math.min(totalMs, now.getTime() - birth.getTime()));
+    const livedPct = ((elapsedMs / totalMs) * 100).toFixed(1);
+
+    const daysLeft = Math.max(0, diffDays(now, end));
+    const weeksLeft = Math.floor(daysLeft / 7);
+    const seasonal = countSeasonalMilestones(now, end);
+
+    const W = 1080;
+    const H = 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    // Background gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#0f1117');
+    bgGrad.addColorStop(1, '#181c28');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Card frame
+    ctx.fillStyle = '#181b24';
+    ctx.strokeStyle = 'rgba(142, 149, 168, 0.25)';
+    ctx.lineWidth = 3;
+    roundRect(ctx, 72, 72, W - 144, H - 144, 36, true, true);
+
+    // Header badge
+    ctx.fillStyle = '#4f8cff';
+    ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(dict.cardTitle, 132, 165);
+
+    ctx.fillStyle = '#8e95a8';
+    ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(`${formatDate(birth)}  →  ${formatDate(end)}`, 132, 220);
+
+    // Big Days Left
+    ctx.fillStyle = '#f4f6fb';
+    ctx.font = '800 132px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(formatNum(daysLeft), 132, 405);
+
+    ctx.fillStyle = '#8e95a8';
+    ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(dict.cardDaysLeft, 132, 455);
+
+    // Weeks Left
+    ctx.fillStyle = '#4f8cff';
+    ctx.font = '800 72px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(formatNum(weeksLeft), 132, 585);
+
+    ctx.fillStyle = '#8e95a8';
+    ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(dict.cardWeeksLeft, 132, 628);
+
+    // Progress Bar
+    const barX = 132;
+    const barY = 710;
+    const barW = W - 264;
+    const barH = 26;
+    ctx.fillStyle = '#0f1117';
+    roundRect(ctx, barX, barY, barW, barH, 13, true, false);
+
+    const fillW = Math.max(26, (barW * Number(livedPct)) / 100);
+    const barGrad = ctx.createLinearGradient(barX, barY, barX + fillW, barY);
+    barGrad.addColorStop(0, '#4f8cff');
+    barGrad.addColorStop(1, '#ff5c7c');
+    ctx.fillStyle = barGrad;
+    roundRect(ctx, barX, barY, fillW, barH, 13, true, false);
+
+    ctx.fillStyle = '#f4f6fb';
+    ctx.font = '700 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(dict.cardLived(livedPct), 132, 780);
+
+    // Relatable row
+    ctx.fillStyle = '#8e95a8';
+    ctx.font = '600 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    ctx.fillText(
+      `${dict.relSummers(formatNum(seasonal.summers), false)}   •   ${dict.relNewYears(formatNum(seasonal.newYears), false)}`,
+      132,
+      890
+    );
+
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      const file = new File([blob], 'life-countdown.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: dict.appTitle });
+          return;
+        } catch (_) {}
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'life-countdown.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }, 'image/png');
+  }
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+
+  function getSharePayload() {
+    const dict = t();
+    const now = new Date();
+    const end = getEndDate(settings);
+    const daysLeft = Math.max(0, diffDays(now, end));
+    const weeksLeft = Math.floor(daysLeft / 7);
+    return {
+      url: buildShareUrl(settings),
+      text: dict.shareText(formatNum(daysLeft), formatNum(weeksLeft), formatDate(end)),
+    };
   }
 
   function setupTelegramMainButton() {
@@ -738,24 +1020,17 @@
     tg.MainButton.show();
     tg.MainButton.onClick(() => {
       haptic.tap();
-      const dict = t();
-      const now = new Date();
-      const end = getEndDate(settings);
-      const daysLeft = Math.max(0, diffDays(now, end));
-      const weeksLeft = Math.floor(daysLeft / 7);
-      const param = encodeShareParam(settings);
-      const shareUrl = TELEGRAM_APP_PATH
-        ? `https://t.me/${TELEGRAM_APP_PATH}?startapp=${param}`
-        : `${window.location.origin}${window.location.pathname}?startapp=${param}`;
-      const text = dict.shareText(formatNum(daysLeft), formatNum(weeksLeft), formatDate(end));
-      tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`);
+      const { url, text } = getSharePayload();
+      tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
     });
   }
 
   function openModal(mandatory = false) {
     isOnboarding = mandatory;
     haptic.tap();
+    if (tg?.MainButton) tg.MainButton.hide();
     $('inputLang').value = ownSettings.lang;
+    $('inputBirthDate').max = toISODate(new Date());
     $('inputBirthDate').value = mandatory ? '' : ownSettings.birthDate;
     $('inputTargetAge').value = mandatory ? '' : ownSettings.targetAge;
     $('inputEndRule').value = ownSettings.endRule;
@@ -770,6 +1045,18 @@
   function closeModal() {
     if (isOnboarding) return;
     $('settingsModal').classList.add('hidden');
+    if (tg?.MainButton) tg.MainButton.show();
+  }
+
+  function openGoalModal(defaultDateStr) {
+    haptic.tap();
+    $('inputGoalTitle').value = '';
+    $('inputGoalDate').value = defaultDateStr || toISODate(new Date());
+    $('goalModal').classList.remove('hidden');
+  }
+
+  function closeGoalModal() {
+    $('goalModal').classList.add('hidden');
   }
 
   function bindEvents() {
@@ -778,16 +1065,7 @@
       const nextLang = ownSettings.lang === 'uk' ? 'en' : 'uk';
       ownSettings.lang = nextLang;
       settings.lang = nextLang;
-      if (hasConfigured) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(ownSettings));
-        } catch (_) {}
-        if (tg?.CloudStorage?.setItem) {
-          try {
-            tg.CloudStorage.setItem(STORAGE_KEY, JSON.stringify(ownSettings));
-          } catch (_) {}
-        }
-      }
+      if (hasConfigured) storageSet(STORAGE_KEY, JSON.stringify(ownSettings));
       refreshAll();
     });
 
@@ -802,6 +1080,28 @@
       countdownMode = countdownMode === 'remaining' ? 'lived' : 'remaining';
       updateTicker();
     });
+
+    $('exportCardBtn').addEventListener('click', exportSummaryCard);
+
+    if (!isTelegramEnv) {
+      $('browserShareBtn').classList.remove('hidden');
+      $('browserShareBtn').addEventListener('click', async () => {
+        const { url, text } = getSharePayload();
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: t().appTitle, text, url });
+            return;
+          } catch (_) {}
+        }
+        try {
+          await navigator.clipboard.writeText(`${text} ${url}`);
+          $('browserShareBtn').textContent = t().copiedLink;
+          setTimeout(() => {
+            $('browserShareBtn').textContent = t().browserShareBtn;
+          }, 2000);
+        } catch (_) {}
+      });
+    }
 
     document.querySelectorAll('.tab').forEach((tab) => {
       tab.addEventListener('click', () => {
@@ -909,6 +1209,26 @@
       });
       isOnboarding = false;
       $('settingsModal').classList.add('hidden');
+      if (tg?.MainButton) tg.MainButton.show();
+      refreshAll();
+    });
+
+    $('addGoalFromCalBtn').addEventListener('click', () => openGoalModal(selectedDateStr));
+    $('addGoalFromTabBtn').addEventListener('click', () => openGoalModal(toISODate(new Date())));
+    $('closeGoalBtn').addEventListener('click', closeGoalModal);
+    $('cancelGoalBtn').addEventListener('click', closeGoalModal);
+    $('goalBackdrop').addEventListener('click', closeGoalModal);
+
+    $('goalForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = $('inputGoalTitle').value.trim();
+      const date = $('inputGoalDate').value;
+      if (!title || !date) return;
+
+      haptic.success();
+      goals.push({ id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, title, date });
+      saveGoals();
+      closeGoalModal();
       refreshAll();
     });
   }
@@ -947,7 +1267,7 @@
       setupTelegramMainButton();
     }
 
-    loadSettings(() => {
+    loadAllData(() => {
       bindEvents();
       refreshAll();
       setInterval(updateTicker, 1000);

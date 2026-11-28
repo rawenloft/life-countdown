@@ -1,0 +1,13 @@
+name = "life-countdown-digest-bot"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = ["0 6 * * 1"]
+
+[vars]
+MINI_APP_URL = "https://your-username.github.io/life-countdown/"
+
+[[kv_namespaces]]
+binding = "SUBSCRIBERS"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

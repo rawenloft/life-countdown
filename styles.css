@@ -142,7 +142,7 @@ html, body {
   padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .hero-top {
@@ -247,6 +247,28 @@ html, body {
   margin-top: 2px;
 }
 
+/* Relatable Counters */
+.relatable-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.relatable-chip {
+  flex: 1;
+  min-width: 95px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hint);
+  text-align: center;
+  white-space: nowrap;
+}
+
 .progress-wrap {
   display: flex;
   flex-direction: column;
@@ -274,6 +296,34 @@ html, body {
   justify-content: space-between;
   font-size: 11px;
   color: var(--hint);
+}
+
+/* Hero Action Buttons */
+.hero-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action-btn.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+.action-btn:active {
+  transform: scale(0.98);
 }
 
 .tabs {
@@ -469,7 +519,8 @@ html, body {
 }
 
 .cal-cell.birthday::after,
-.cal-cell.endday::after {
+.cal-cell.endday::after,
+.cal-cell.hasgoal::after {
   content: "";
   width: 5px;
   height: 5px;
@@ -480,12 +531,20 @@ html, body {
 
 .cal-cell.birthday::after { background: var(--gold); }
 .cal-cell.endday::after { background: var(--now); }
+.cal-cell.hasgoal::after { background: #38d399; }
 
 .inspector-card {
   background: var(--bg-sec);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 12px 14px;
+}
+
+.inspector-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .inspector-title {
@@ -497,6 +556,39 @@ html, body {
   font-size: 12px;
   color: var(--hint);
   margin-top: 3px;
+}
+
+.day-goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.day-goals-list:empty {
+  display: none;
+}
+
+.day-goal-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid rgba(56, 211, 153, 0.35);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.goal-del-btn {
+  border: none;
+  background: transparent;
+  color: var(--hint);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0 4px;
 }
 
 .years-grid {
@@ -579,6 +671,10 @@ html, body {
   gap: 10px;
 }
 
+.milestone-item.goal {
+  border-color: rgba(56, 211, 153, 0.4);
+}
+
 .milestone-item.passed {
   opacity: 0.6;
 }
@@ -591,6 +687,12 @@ html, body {
 .milestone-date {
   font-size: 12px;
   color: var(--hint);
+}
+
+.milestone-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .milestone-delta {

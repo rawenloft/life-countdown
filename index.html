@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Відлік життя — Інтерактивний календар</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <div id="app" class="app">
@@ -87,6 +87,13 @@
         </div>
       </div>
 
+      <!-- Relatable Life Counters -->
+      <div class="relatable-row">
+        <span class="relatable-chip" id="relSummers">☀️ —</span>
+        <span class="relatable-chip" id="relWeekends">🌅 —</span>
+        <span class="relatable-chip" id="relNewYears">✨ —</span>
+      </div>
+
       <!-- Progress Bar -->
       <div class="progress-wrap">
         <div class="progress-track">
@@ -96,6 +103,12 @@
           <span id="birthDateMeta">Народження: 7 серп 1985</span>
           <span id="livedPctMeta">0% прожито</span>
         </div>
+      </div>
+
+      <!-- Card Export & Browser Fallback Share -->
+      <div class="hero-actions">
+        <button id="exportCardBtn" class="action-btn" type="button">🖼 Зберегти картку</button>
+        <button id="browserShareBtn" class="action-btn primary hidden" type="button">🔗 Поділитися</button>
       </div>
     </section>
 
@@ -132,8 +145,14 @@
         <div id="calGrid" class="cal-grid"></div>
 
         <div id="calInspector" class="inspector-card">
-          <div class="inspector-title" id="inspectorTitle">Оберіть день</div>
-          <div class="inspector-sub" id="inspectorSub">Натисніть на дату, щоб побачити залишок часу.</div>
+          <div class="inspector-row">
+            <div>
+              <div class="inspector-title" id="inspectorTitle">Оберіть день</div>
+              <div class="inspector-sub" id="inspectorSub">Натисніть на дату, щоб побачити залишок часу.</div>
+            </div>
+            <button id="addGoalFromCalBtn" class="pill-btn" type="button">+ Ціль</button>
+          </div>
+          <div id="dayGoalsList" class="day-goals-list"></div>
         </div>
       </section>
 
@@ -173,10 +192,11 @@
         </div>
       </section>
 
-      <!-- 4. Milestones -->
+      <!-- 4. Milestones & Personal Goals -->
       <section id="panel-milestones" class="panel">
         <div class="panel-header">
-          <span class="panel-title" id="milestonesPanelTitle">Ключові віхи життя</span>
+          <span class="panel-title" id="milestonesPanelTitle">Ключові віхи та цілі</span>
+          <button id="addGoalFromTabBtn" class="pill-btn" type="button">+ Додати ціль</button>
         </div>
         <div id="milestonesList" class="milestones-list"></div>
       </section>
@@ -205,7 +225,7 @@
             <input type="date" id="inputBirthDate" required />
           </label>
           <label class="field">
-            <span id="fieldAgeLabel">Цільова тривалість життя (років)</span>
+            <span id="fieldAgeLabel">До скількох років плануєте жити</span>
             <input type="number" id="inputTargetAge" min="1" max="150" placeholder="90" required />
           </label>
           <label class="field">
@@ -222,8 +242,34 @@
         </form>
       </div>
     </div>
+
+    <!-- Add Personal Goal Modal -->
+    <div id="goalModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+      <div class="modal-backdrop" id="goalBackdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <h2 id="goalModalTitle">Нова життєва ціль</h2>
+          <button id="closeGoalBtn" class="icon-btn" type="button" aria-label="Закрити">✕</button>
+        </div>
+        <form id="goalForm" class="settings-form">
+          <label class="field">
+            <span id="fieldGoalTitleLabel">Назва цілі</span>
+            <input type="text" id="inputGoalTitle" maxlength="60" placeholder="Наприклад: Подорож до Японії" required />
+          </label>
+          <label class="field">
+            <span id="fieldGoalDateLabel">Дата</span>
+            <input type="date" id="inputGoalDate" required />
+          </label>
+          <div class="modal-actions">
+            <button type="button" id="cancelGoalBtn" class="btn-secondary">Скасувати</button>
+            <button type="submit" id="saveGoalBtn" class="btn-primary">Додати</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
