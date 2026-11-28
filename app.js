@@ -22,7 +22,7 @@
   };
 
   // Optional: set your bot/app slug (e.g. 'my_life_countdown_bot/countdown') for deep links
-  const TELEGRAM_APP_PATH = '';
+  const TELEGRAM_APP_PATH = 'my_life_count_bot/live_life';
 
   // State
   let ownSettings = { ...DEFAULT_SETTINGS };
@@ -138,7 +138,7 @@
     try {
       const local = localStorage.getItem(STORAGE_KEY);
       if (local) ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(local) };
-    } catch (_) {}
+    } catch (_) { }
 
     const applyInitial = () => {
       const shared = parseSharedParams();
@@ -157,7 +157,7 @@
         if (!err && val) {
           try {
             ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(val) };
-          } catch (_) {}
+          } catch (_) { }
         }
         applyInitial();
       });
@@ -173,11 +173,11 @@
     const raw = JSON.stringify(ownSettings);
     try {
       localStorage.setItem(STORAGE_KEY, raw);
-    } catch (_) {}
+    } catch (_) { }
     if (tg?.CloudStorage?.setItem) {
       try {
         tg.CloudStorage.setItem(STORAGE_KEY, raw);
-      } catch (_) {}
+      } catch (_) { }
     }
   }
 
