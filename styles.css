@@ -10,6 +10,8 @@
   --future: #4f8cff;
   --now: #ff5c7c;
   --gold: #f5b942;
+  --goal: #38d399;
+  --celeb: #c084fc;
   --radius: 14px;
 }
 
@@ -109,6 +111,7 @@ html, body {
   display: grid;
   place-items: center;
   cursor: pointer;
+  font-size: 16px;
 }
 
 .icon-btn:active {
@@ -173,6 +176,10 @@ html, body {
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.pill-btn.subtle {
+  color: var(--hint);
 }
 
 .ticker-grid {
@@ -247,7 +254,6 @@ html, body {
   margin-top: 2px;
 }
 
-/* Relatable Counters */
 .relatable-row {
   display: flex;
   flex-wrap: wrap;
@@ -298,7 +304,43 @@ html, body {
   color: var(--hint);
 }
 
-/* Hero Action Buttons */
+/* Main Screen Goals Inline (directly under counter) */
+.main-goals-inline {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.main-goals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.main-goals-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.main-goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.main-goal-empty {
+  font-size: 12px;
+  color: var(--hint);
+}
+
 .hero-actions {
   display: flex;
   gap: 8px;
@@ -324,44 +366,6 @@ html, body {
 
 .action-btn:active {
   transform: scale(0.98);
-}
-
-/* Main Screen Goals Card */
-.main-goals-card {
-  background: var(--bg-sec);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.main-goals-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.main-goals-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.main-goal-empty {
-  font-size: 12px;
-  color: var(--hint);
-}
-
-.card-preview-img {
-  width: 100%;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  margin-bottom: 12px;
-  display: block;
 }
 
 .tabs {
@@ -556,9 +560,9 @@ html, body {
   opacity: 1;
 }
 
+/* Birthday / Endday bottom dot */
 .cal-cell.birthday::after,
-.cal-cell.endday::after,
-.cal-cell.hasgoal::after {
+.cal-cell.endday::after {
   content: "";
   width: 5px;
   height: 5px;
@@ -569,7 +573,21 @@ html, body {
 
 .cal-cell.birthday::after { background: var(--gold); }
 .cal-cell.endday::after { background: var(--now); }
-.cal-cell.hasgoal::after { background: #38d399; }
+
+/* Goal / Celebration top-right dot (independent of birthday dot) */
+.cal-cell.hasgoal::before,
+.cal-cell.hasceleb::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+
+.cal-cell.hasgoal::before { background: var(--goal); }
+.cal-cell.hasceleb::before { background: var(--celeb); }
 
 .inspector-card {
   background: var(--bg-sec);
@@ -583,6 +601,12 @@ html, body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
+}
+
+.inspector-btns {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .inspector-title {
@@ -612,12 +636,16 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: var(--bg);
+  background: var(--bg-sec);
   border: 1px solid rgba(56, 211, 153, 0.35);
   border-radius: 8px;
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 600;
+}
+
+.day-goal-pill.celeb {
+  border-color: rgba(192, 132, 252, 0.4);
 }
 
 .goal-del-btn {
@@ -713,6 +741,10 @@ html, body {
   border-color: rgba(56, 211, 153, 0.4);
 }
 
+.milestone-item.celeb {
+  border-color: rgba(192, 132, 252, 0.45);
+}
+
 .milestone-item.passed {
   opacity: 0.6;
 }
@@ -745,6 +777,78 @@ html, body {
   color: var(--hint);
 }
 
+.card-preview-img {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  display: block;
+}
+
+/* Close Circle Modal */
+.circle-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.circle-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.circle-item.active {
+  border-color: var(--accent);
+}
+
+.circle-meta {
+  font-size: 11px;
+  color: var(--hint);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 12px 0;
+}
+
+.section-subhead {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.form-error {
+  font-size: 12px;
+  color: var(--now);
+  font-weight: 600;
+}
+
+.generated-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.generated-code-box code {
+  font-size: 11px;
+  word-break: break-all;
+  color: var(--text);
+}
+
 .modal {
   position: fixed;
   inset: 0;
@@ -772,6 +876,11 @@ html, body {
   border-top: 1px solid var(--border);
 }
 
+.scrollable-sheet {
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
 .modal-handle {
   width: 36px;
   height: 4px;
@@ -796,7 +905,7 @@ html, body {
 .settings-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .field {

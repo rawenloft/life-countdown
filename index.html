@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Відлік життя — Інтерактивний календар</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <div id="app" class="app">
@@ -16,6 +16,7 @@
         <h1 class="title" id="appTitle">Відлік життя</h1>
       </div>
       <div class="header-actions">
+        <button id="openCircleBtn" class="icon-btn" type="button" aria-label="Близькі" title="Близькі">👥</button>
         <button id="langToggleBtn" class="lang-btn" type="button" aria-label="Switch language">EN</button>
         <button id="openSettingsBtn" class="icon-btn" aria-label="Налаштування" title="Налаштування">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -26,7 +27,7 @@
       </div>
     </header>
 
-    <!-- Shared Countdown Preview Banner -->
+    <!-- Shared / Close Person Preview Banner -->
     <div id="sharedBanner" class="shared-banner hidden">
       <span id="sharedBannerText">Спільний перегляд</span>
       <button id="exitSharedBtn" class="pill-btn" type="button">Мої дати</button>
@@ -105,20 +106,23 @@
         </div>
       </div>
 
+      <!-- Main Screen Upcoming Goals (right under counter) -->
+      <div id="mainGoalsSection" class="main-goals-inline">
+        <div class="main-goals-head">
+          <span id="mainGoalsTitle">🎯 Найближчі цілі</span>
+          <div class="main-goals-controls">
+            <button id="goalFilterBtn" class="pill-btn subtle" type="button">Топ 3</button>
+            <button id="addGoalFromMainBtn" class="pill-btn" type="button">+ Ціль</button>
+          </div>
+        </div>
+        <div id="mainGoalsList" class="main-goals-list"></div>
+      </div>
+
       <!-- Card Export & Browser Fallback Share -->
       <div class="hero-actions">
-        <button id="exportCardBtn" class="action-btn" type="button">🖼 Зберегти картку</button>
+        <button id="exportCardBtn" class="action-btn" type="button">🖼 Картка</button>
         <button id="browserShareBtn" class="action-btn primary hidden" type="button">🔗 Поділитися</button>
       </div>
-    </section>
-
-    <!-- Main Screen Upcoming Goals Strip -->
-    <section id="mainGoalsCard" class="main-goals-card">
-      <div class="main-goals-head">
-        <span id="mainGoalsTitle">🎯 Найближчі цілі</span>
-        <button id="addGoalFromMainBtn" class="pill-btn" type="button">+ Ціль</button>
-      </div>
-      <div id="mainGoalsList" class="main-goals-list"></div>
     </section>
 
     <!-- Navigation Tabs -->
@@ -159,7 +163,10 @@
               <div class="inspector-title" id="inspectorTitle">Оберіть день</div>
               <div class="inspector-sub" id="inspectorSub">Натисніть на дату, щоб побачити залишок часу.</div>
             </div>
-            <button id="addGoalFromCalBtn" class="pill-btn" type="button">+ Ціль</button>
+            <div class="inspector-btns">
+              <button id="addGoalFromCalBtn" class="pill-btn" type="button">+ Ціль</button>
+              <button id="addCelebFromCalBtn" class="pill-btn" type="button">+ Свято</button>
+            </div>
           </div>
           <div id="dayGoalsList" class="day-goals-list"></div>
         </div>
@@ -201,11 +208,14 @@
         </div>
       </section>
 
-      <!-- 4. Milestones & Personal Goals -->
+      <!-- 4. Milestones, Celebrations & Personal Goals -->
       <section id="panel-milestones" class="panel">
         <div class="panel-header">
-          <span class="panel-title" id="milestonesPanelTitle">Ключові віхи та цілі</span>
-          <button id="addGoalFromTabBtn" class="pill-btn" type="button">+ Додати ціль</button>
+          <span class="panel-title" id="milestonesPanelTitle">Ключові віхи, свята та цілі</span>
+          <div class="main-goals-controls">
+            <button id="addCelebFromTabBtn" class="pill-btn" type="button">+ Свято</button>
+            <button id="addGoalFromTabBtn" class="pill-btn" type="button">+ Ціль</button>
+          </div>
         </div>
         <div id="milestonesList" class="milestones-list"></div>
       </section>
@@ -252,7 +262,7 @@
       </div>
     </div>
 
-    <!-- Add Personal Goal Modal -->
+    <!-- Add Personal Goal / Celebration Modal -->
     <div id="goalModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
       <div class="modal-backdrop" id="goalBackdrop"></div>
       <div class="modal-sheet">
@@ -263,7 +273,14 @@
         </div>
         <form id="goalForm" class="settings-form">
           <label class="field">
-            <span id="fieldGoalTitleLabel">Назва цілі</span>
+            <span id="fieldGoalTypeLabel">Тип</span>
+            <select id="inputGoalType">
+              <option value="goal" id="optTypeGoal">🎯 Життєва ціль</option>
+              <option value="celebration" id="optTypeCeleb">🎉 Щорічне свято / річниця</option>
+            </select>
+          </label>
+          <label class="field">
+            <span id="fieldGoalTitleLabel">Назва</span>
             <input type="text" id="inputGoalTitle" maxlength="60" placeholder="Наприклад: Подорож до Японії" required />
           </label>
           <label class="field">
@@ -277,6 +294,58 @@
         </form>
       </div>
     </div>
+
+    <!-- Close Circle / Private Encrypted Share Modal -->
+    <div id="circleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="circleModalTitle">
+      <div class="modal-backdrop" id="circleBackdrop"></div>
+      <div class="modal-sheet scrollable-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <h2 id="circleModalTitle">👥 Близькі люди (приватно)</h2>
+          <button id="closeCircleBtn" class="icon-btn" type="button" aria-label="Закрити">✕</button>
+        </div>
+
+        <div id="circleList" class="circle-list"></div>
+
+        <hr class="divider" />
+
+        <!-- Unlock a private code from someone close -->
+        <form id="unlockCodeForm" class="settings-form">
+          <div class="section-subhead" id="unlockSubhead">🔓 Додати за приватним кодом</div>
+          <label class="field">
+            <span id="fieldUnlockCodeLabel">Приватний код (ML1-...)</span>
+            <input type="text" id="inputUnlockCode" placeholder="ML1-..." required />
+          </label>
+          <label class="field">
+            <span id="fieldUnlockPinLabel">Секретний пароль</span>
+            <input type="password" id="inputUnlockPin" placeholder="Пароль від близької людини" required />
+          </label>
+          <div id="unlockError" class="form-error hidden"></div>
+          <button type="submit" id="unlockSubmitBtn" class="btn-primary">Розблокувати та зберегти</button>
+        </form>
+
+        <hr class="divider" />
+
+        <!-- Create a one-time private encrypted code for someone close -->
+        <form id="createCodeForm" class="settings-form">
+          <div class="section-subhead" id="createCodeSubhead">🔐 Поділитися своїми даними приватно</div>
+          <label class="field">
+            <span id="fieldShareNameLabel">Ваше ім'я (для близької людини)</span>
+            <input type="text" id="inputShareName" maxlength="30" placeholder="Наприклад: Олексій" required />
+          </label>
+          <label class="field">
+            <span id="fieldCreatePinLabel">Придумайте секретний пароль</span>
+            <input type="password" id="inputCreatePin" minlength="2" placeholder="Наприклад: 1985" required />
+          </label>
+          <button type="submit" id="createCodeBtn" class="btn-secondary">Згенерувати приватний код</button>
+          <div id="generatedCodeBox" class="generated-code-box hidden">
+            <code id="generatedCodeText"></code>
+            <button type="button" id="copyPrivateCodeBtn" class="pill-btn">Копіювати</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- Card Preview Modal -->
     <div id="cardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
       <div class="modal-backdrop" id="cardBackdrop"></div>
@@ -295,6 +364,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
