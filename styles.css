@@ -84,6 +84,24 @@ html, body {
   transform: scale(0.95);
 }
 
+/* Shared Preview Banner */
+.shared-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(79, 140, 255, 0.14);
+  border: 1px solid rgba(79, 140, 255, 0.4);
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.shared-banner.hidden {
+  display: none;
+}
+
 /* Hero Countdown Card */
 .hero-card {
   background: var(--bg-sec);

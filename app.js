@@ -21,8 +21,13 @@
     success: () => tg?.HapticFeedback?.notificationOccurred?.('success'),
   };
 
+  // Optional: set your bot/app slug (e.g. 'my_life_countdown_bot/countdown') for deep links
+  const TELEGRAM_APP_PATH = '';
+
   // State
+  let ownSettings = { ...DEFAULT_SETTINGS };
   let settings = { ...DEFAULT_SETTINGS };
+  let isViewingShared = false;
   let countdownMode = 'remaining'; // 'remaining' | 'lived'
   let viewYear = new Date().getFullYear();
   let viewMonth = new Date().getMonth();
@@ -106,30 +111,66 @@
     return { years, months, days, hours, minutes, seconds };
   }
 
-  // Persistence: Telegram CloudStorage with localStorage fallback
+  // Parse shared parameters from Telegram startapp or URL query (?startapp=1985-08-07_90_b)
+  function parseSharedParams() {
+    const raw =
+      tg?.initDataUnsafe?.start_param ||
+      new URLSearchParams(window.location.search).get('startapp') ||
+      '';
+    const match = raw.match(/^(\d{4}-\d{2}-\d{2})_(\d{1,3})_([by])$/);
+    if (!match) return null;
+    const [, birthDate, ageStr, ruleChar] = match;
+    const targetAge = Math.max(1, Math.min(150, Number(ageStr)));
+    return {
+      birthDate,
+      targetAge,
+      endRule: ruleChar === 'y' ? 'year_end' : 'birthday',
+    };
+  }
+
+  function encodeShareParam(cfg) {
+    const r = cfg.endRule === 'year_end' ? 'y' : 'b';
+    return `${cfg.birthDate}_${cfg.targetAge}_${r}`;
+  }
+
+  // Persistence: Telegram CloudStorage with localStorage fallback (private per user)
   function loadSettings(cb) {
     try {
       const local = localStorage.getItem(STORAGE_KEY);
-      if (local) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(local) };
+      if (local) ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(local) };
     } catch (_) {}
+
+    const applyInitial = () => {
+      const shared = parseSharedParams();
+      if (shared) {
+        isViewingShared = true;
+        settings = shared;
+      } else {
+        isViewingShared = false;
+        settings = { ...ownSettings };
+      }
+      cb();
+    };
 
     if (tg?.CloudStorage?.getItem) {
       tg.CloudStorage.getItem(STORAGE_KEY, (err, val) => {
         if (!err && val) {
           try {
-            settings = { ...DEFAULT_SETTINGS, ...JSON.parse(val) };
+            ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(val) };
           } catch (_) {}
         }
-        cb();
+        applyInitial();
       });
     } else {
-      cb();
+      applyInitial();
     }
   }
 
   function saveSettings(newSettings) {
-    settings = { ...newSettings };
-    const raw = JSON.stringify(settings);
+    ownSettings = { ...newSettings };
+    isViewingShared = false;
+    settings = { ...ownSettings };
+    const raw = JSON.stringify(ownSettings);
     try {
       localStorage.setItem(STORAGE_KEY, raw);
     } catch (_) {}
@@ -476,7 +517,7 @@
     });
   }
 
-  // Telegram MainButton (Share Countdown)
+  // Telegram MainButton (Share Countdown with deep-link params)
   function setupTelegramMainButton() {
     if (!tg?.MainButton) return;
     tg.MainButton.setText('Share My Countdown');
@@ -487,8 +528,12 @@
       const end = getEndDate(settings);
       const daysLeft = Math.max(0, diffDays(now, end));
       const weeksLeft = Math.floor(daysLeft / 7);
-      const text = `⏳ I have ${formatNum(daysLeft)} days (${formatNum(weeksLeft)} weeks) left until ${formatDate(end)}. Make every day count!`;
-      tg.openTelegramLink(`https://t.me/share/url?text=${encodeURIComponent(text)}`);
+      const param = encodeShareParam(settings);
+      const shareUrl = TELEGRAM_APP_PATH
+        ? `https://t.me/${TELEGRAM_APP_PATH}?startapp=${param}`
+        : `${window.location.origin}${window.location.pathname}?startapp=${param}`;
+      const text = `⏳ I have ${formatNum(daysLeft)} days (${formatNum(weeksLeft)} weeks) left until ${formatDate(end)}. Check yours:`;
+      tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(text)}`);
     });
   }
 
@@ -571,12 +616,20 @@
       if ($('panel-weeks').classList.contains('active')) renderWeeksCanvas();
     });
 
+    // Exit shared preview banner
+    $('exitSharedBtn').addEventListener('click', () => {
+      haptic.tap();
+      isViewingShared = false;
+      settings = { ...ownSettings };
+      refreshAll();
+    });
+
     // Settings Modal
     const openModal = () => {
       haptic.tap();
-      $('inputBirthDate').value = settings.birthDate;
-      $('inputTargetAge').value = settings.targetAge;
-      $('inputEndRule').value = settings.endRule;
+      $('inputBirthDate').value = ownSettings.birthDate;
+      $('inputTargetAge').value = ownSettings.targetAge;
+      $('inputEndRule').value = ownSettings.endRule;
       $('settingsModal').classList.remove('hidden');
     };
 
@@ -608,7 +661,19 @@
     });
   }
 
+  function updateSharedBanner() {
+    const banner = $('sharedBanner');
+    if (isViewingShared) {
+      const b = parseISODate(settings.birthDate);
+      $('sharedBannerText').textContent = `Viewing shared: ${formatDate(b)} • Age ${settings.targetAge}`;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
   function refreshAll() {
+    updateSharedBanner();
     updateTicker();
     populateCalendarSelectors();
     renderCalendar();
