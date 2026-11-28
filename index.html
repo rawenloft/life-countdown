@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Life Countdown — Interactive Calendar</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="badge" id="userBadge">Memento</div>
+        <h1 class="title">Life Countdown</h1>
+      </div>
+      <button id="openSettingsBtn" class="icon-btn" aria-label="Settings" title="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Live Ticking Countdown Card -->
+    <section class="hero-card" aria-live="polite">
+      <div class="hero-top">
+        <span class="hero-label" id="countdownModeLabel">TIME REMAINING UNTIL <strong id="endDateLabel">AUG 7, 2075</strong></span>
+        <button id="toggleModeBtn" class="pill-btn" type="button">Remaining</button>
+      </div>
+
+      <div class="ticker-grid" id="tickerGrid">
+        <div class="ticker-unit">
+          <span class="ticker-val" id="tickYears">00</span>
+          <span class="ticker-name">YRS</span>
+        </div>
+        <div class="ticker-sep">:</div>
+        <div class="ticker-unit">
+          <span class="ticker-val" id="tickMonths">00</span>
+          <span class="ticker-name">MOS</span>
+        </div>
+        <div class="ticker-sep">:</div>
+        <div class="ticker-unit">
+          <span class="ticker-val" id="tickDays">00</span>
+          <span class="ticker-name">DAYS</span>
+        </div>
+        <div class="ticker-sep">:</div>
+        <div class="ticker-unit">
+          <span class="ticker-val" id="tickHours">00</span>
+          <span class="ticker-name">HRS</span>
+        </div>
+        <div class="ticker-sep">:</div>
+        <div class="ticker-unit">
+          <span class="ticker-val" id="tickMins">00</span>
+          <span class="ticker-name">MIN</span>
+        </div>
+        <div class="ticker-sep">:</div>
+        <div class="ticker-unit accent">
+          <span class="ticker-val" id="tickSecs">00</span>
+          <span class="ticker-name">SEC</span>
+        </div>
+      </div>
+
+      <!-- Summary Counters -->
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-value" id="statDays">—</div>
+          <div class="stat-label" id="statDaysLabel">Days Left</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statWeeks">—</div>
+          <div class="stat-label" id="statWeeksLabel">Weeks Left</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statPercent">—</div>
+          <div class="stat-label" id="statPercentLabel">Remaining</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-wrap">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="birthDateMeta">Born Aug 7, 1985</span>
+          <span id="livedPctMeta">0% lived</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="calendar" role="tab" aria-selected="true">Calendar</button>
+      <button class="tab" data-tab="years" role="tab" aria-selected="false">Life Years</button>
+      <button class="tab" data-tab="weeks" role="tab" aria-selected="false">Life Weeks</button>
+      <button class="tab" data-tab="milestones" role="tab" aria-selected="false">Milestones</button>
+    </nav>
+
+    <!-- Tab Panels -->
+    <main class="panels">
+      <!-- 1. Interactive Monthly Calendar -->
+      <section id="panel-calendar" class="panel active">
+        <div class="cal-controls">
+          <button id="prevMonthBtn" class="nav-btn" type="button" aria-label="Previous month">‹</button>
+          <div class="cal-selectors">
+            <select id="calMonthSelect" class="select-input" aria-label="Month"></select>
+            <select id="calYearSelect" class="select-input" aria-label="Year"></select>
+          </div>
+          <button id="nextMonthBtn" class="nav-btn" type="button" aria-label="Next month">›</button>
+        </div>
+
+        <div class="quick-jumps">
+          <button class="chip-btn" data-jump="birth" type="button">Birth</button>
+          <button class="chip-btn active" data-jump="today" type="button">Today</button>
+          <button class="chip-btn" data-jump="end" type="button">End Date</button>
+        </div>
+
+        <div class="cal-weekdays">
+          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+
+        <div id="calInspector" class="inspector-card">
+          <div class="inspector-title" id="inspectorTitle">Select any day</div>
+          <div class="inspector-sub" id="inspectorSub">Tap a date to see how many days remain from that day.</div>
+        </div>
+      </section>
+
+      <!-- 2. Life Years Grid -->
+      <section id="panel-years" class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Each square = 1 year of life</span>
+          <div class="legend">
+            <span class="legend-item"><i class="dot lived"></i>Lived</span>
+            <span class="legend-item"><i class="dot current"></i>Now</span>
+            <span class="legend-item"><i class="dot future"></i>Left</span>
+          </div>
+        </div>
+        <div id="yearsGrid" class="years-grid"></div>
+        <div id="yearInspector" class="inspector-card">
+          <div class="inspector-title" id="yearInspectorTitle">Tap a year</div>
+          <div class="inspector-sub" id="yearInspectorSub">Inspect age, dates, and remaining time for any year.</div>
+        </div>
+      </section>
+
+      <!-- 3. Life Weeks Canvas -->
+      <section id="panel-weeks" class="panel">
+        <div class="panel-header">
+          <span class="panel-title" id="weeksTitle">Each dot = 1 week (52/year)</span>
+          <div class="legend">
+            <span class="legend-item"><i class="dot lived"></i>Lived</span>
+            <span class="legend-item"><i class="dot current"></i>Now</span>
+            <span class="legend-item"><i class="dot future"></i>Left</span>
+          </div>
+        </div>
+        <div class="weeks-canvas-wrap">
+          <canvas id="weeksCanvas"></canvas>
+        </div>
+        <div id="weekInspector" class="inspector-card">
+          <div class="inspector-title" id="weekInspectorTitle">Tap any week on the grid</div>
+          <div class="inspector-sub" id="weekInspectorSub">See the exact week dates and your age during that week.</div>
+        </div>
+      </section>
+
+      <!-- 4. Milestones -->
+      <section id="panel-milestones" class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Key Life Milestones</span>
+        </div>
+        <div id="milestonesList" class="milestones-list"></div>
+      </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-backdrop" id="settingsBackdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <h2 id="settingsTitle">Countdown Settings</h2>
+          <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <form id="settingsForm" class="settings-form">
+          <label class="field">
+            <span>Birth Date</span>
+            <input type="date" id="inputBirthDate" required />
+          </label>
+          <label class="field">
+            <span>Target Lifespan (Years)</span>
+            <input type="number" id="inputTargetAge" min="1" max="150" required />
+          </label>
+          <label class="field">
+            <span>End Date Rule</span>
+            <select id="inputEndRule">
+              <option value="birthday">On target birthday (e.g. Aug 7, 2075)</option>
+              <option value="year_end">End of target year (day before 91st)</option>
+            </select>
+          </label>
+          <div class="modal-actions">
+            <button type="button" id="resetSettingsBtn" class="btn-secondary">Reset Default</button>
+            <button type="submit" class="btn-primary">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
