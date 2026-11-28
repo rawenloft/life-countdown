@@ -41,8 +41,13 @@
       relSummers: (n, lived) => (lived ? `☀️ ${n} літ прожито` : `☀️ ~${n} літ`),
       relWeekends: (n, lived) => (lived ? `🌅 ${n} вихідних` : `🌅 ~${n} вихідних`),
       relNewYears: (n, lived) => (lived ? `✨ ${n} Нових років` : `✨ ~${n} Нових років`),
-      exportCardBtn: '🖼 Зберегти картку',
+      exportCardBtn: '🖼 Картка',
       browserShareBtn: '🔗 Поділитися',
+      mainGoalsTitle: '🎯 Найближчі цілі',
+      mainGoalsEmpty: 'Додайте свою першу життєву ціль, щоб бачити її тут.',
+      cardModalTitle: 'Ваша картка',
+      backBtn: 'Назад',
+      downloadCardBtn: 'Зберегти / Поділитися',
       copiedLink: '✓ Посилання скопійовано',
       bornMeta: (dateStr) => `Народження: ${dateStr}`,
       livedPctMeta: (pct) => `${pct}% прожито`,
@@ -129,8 +134,13 @@
       relSummers: (n, lived) => (lived ? `☀️ ${n} summers lived` : `☀️ ~${n} summers`),
       relWeekends: (n, lived) => (lived ? `🌅 ${n} weekends` : `🌅 ~${n} weekends`),
       relNewYears: (n, lived) => (lived ? `✨ ${n} New Years` : `✨ ~${n} New Years`),
-      exportCardBtn: '🖼 Save Card',
+      exportCardBtn: '🖼 View Card',
       browserShareBtn: '🔗 Share',
+      mainGoalsTitle: '🎯 Upcoming Goals',
+      mainGoalsEmpty: 'Add your first life goal to track it right here.',
+      cardModalTitle: 'Your Summary Card',
+      backBtn: 'Back',
+      downloadCardBtn: 'Save / Share',
       copiedLink: '✓ Link Copied',
       bornMeta: (dateStr) => `Born ${dateStr}`,
       livedPctMeta: (pct) => `${pct}% lived`,
@@ -426,7 +436,12 @@
     $('jumpEnd').textContent = dict.jumps.end;
 
     $('addGoalFromCalBtn').textContent = dict.addGoalShort;
+    $('addGoalFromMainBtn').textContent = dict.addGoalShort;
     $('addGoalFromTabBtn').textContent = dict.addGoalTab;
+    $('mainGoalsTitle').textContent = dict.mainGoalsTitle;
+    $('cardModalTitle').textContent = dict.cardModalTitle;
+    $('backCardBtn').textContent = dict.backBtn;
+    $('downloadCardBtn').textContent = dict.downloadCardBtn;
 
     const weekdaySpans = $('calWeekdays').querySelectorAll('span');
     dict.weekdays.forEach((wd, i) => {
@@ -879,8 +894,54 @@
     });
   }
 
-  // Generate Shareable PNG Summary Card
-  async function exportSummaryCard() {
+  let lastCardBlob = null;
+
+  // Render upcoming personal goals right on the main screen
+  function renderMainGoals() {
+    const dict = t();
+    const list = $('mainGoalsList');
+    list.innerHTML = '';
+
+    const now = new Date();
+    const sorted = [...goals]
+      .map((g) => ({ ...g, delta: diffDays(now, parseISODate(g.date)) }))
+      .sort((a, b) => a.delta - b.delta);
+
+    const upcoming = sorted.filter((g) => g.delta >= 0).slice(0, 3);
+    const itemsToShow = upcoming.length ? upcoming : sorted.slice(0, 2);
+
+    if (!itemsToShow.length) {
+      const empty = document.createElement('div');
+      empty.className = 'main-goal-empty';
+      empty.textContent = dict.mainGoalsEmpty;
+      list.appendChild(empty);
+      return;
+    }
+
+    itemsToShow.forEach((g) => {
+      const row = document.createElement('div');
+      row.className = 'day-goal-pill';
+      const left = document.createElement('span');
+      const deltaStr = g.delta < 0 ? dict.daysAgo(formatNum(Math.abs(g.delta))) : dict.inDays(formatNum(g.delta));
+      left.textContent = `🎯 ${g.title} • ${deltaStr}`;
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'goal-del-btn';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', () => deleteGoal(g.id));
+      row.appendChild(left);
+      row.appendChild(delBtn);
+      list.appendChild(row);
+    });
+  }
+
+  function closeCardModal() {
+    $('cardModal').classList.add('hidden');
+    if (tg?.MainButton && !isOnboarding) tg.MainButton.show();
+  }
+
+  // Generate Shareable PNG Summary Card & open preview modal
+  function exportSummaryCard() {
     haptic.tap();
     const dict = t();
     const now = new Date();
@@ -970,24 +1031,34 @@
       890
     );
 
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      const file = new File([blob], 'life-countdown.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: dict.appTitle });
-          return;
-        } catch (_) {}
-      }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'life-countdown.png';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    $('cardPreviewImg').src = canvas.toDataURL('image/png');
+    canvas.toBlob((blob) => {
+      lastCardBlob = blob;
     }, 'image/png');
+
+    if (tg?.MainButton) tg.MainButton.hide();
+    $('cardModal').classList.remove('hidden');
+  }
+
+  async function downloadOrShareCard() {
+    if (!lastCardBlob) return;
+    haptic.tap();
+    const dict = t();
+    const file = new File([lastCardBlob], 'life-countdown.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: dict.appTitle });
+        return;
+      } catch (_) {}
+    }
+    const url = URL.createObjectURL(lastCardBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'life-countdown.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
   function roundRect(ctx, x, y, w, h, r, fill, stroke) {
@@ -1214,7 +1285,13 @@
     });
 
     $('addGoalFromCalBtn').addEventListener('click', () => openGoalModal(selectedDateStr));
+    $('addGoalFromMainBtn').addEventListener('click', () => openGoalModal(toISODate(new Date())));
     $('addGoalFromTabBtn').addEventListener('click', () => openGoalModal(toISODate(new Date())));
+
+    $('closeCardBtn').addEventListener('click', closeCardModal);
+    $('backCardBtn').addEventListener('click', closeCardModal);
+    $('cardBackdrop').addEventListener('click', closeCardModal);
+    $('downloadCardBtn').addEventListener('click', downloadOrShareCard);
     $('closeGoalBtn').addEventListener('click', closeGoalModal);
     $('cancelGoalBtn').addEventListener('click', closeGoalModal);
     $('goalBackdrop').addEventListener('click', closeGoalModal);
@@ -1248,6 +1325,7 @@
     applyStaticTranslations();
     updateSharedBanner();
     updateTicker();
+    renderMainGoals();
     populateCalendarSelectors();
     renderCalendar();
     inspectDate(parseISODate(selectedDateStr));

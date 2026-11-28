@@ -326,6 +326,44 @@ html, body {
   transform: scale(0.98);
 }
 
+/* Main Screen Goals Card */
+.main-goals-card {
+  background: var(--bg-sec);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.main-goals-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.main-goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.main-goal-empty {
+  font-size: 12px;
+  color: var(--hint);
+}
+
+.card-preview-img {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  display: block;
+}
+
 .tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

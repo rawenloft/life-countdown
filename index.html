@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Відлік життя — Інтерактивний календар</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <div id="app" class="app">
@@ -110,6 +110,15 @@
         <button id="exportCardBtn" class="action-btn" type="button">🖼 Зберегти картку</button>
         <button id="browserShareBtn" class="action-btn primary hidden" type="button">🔗 Поділитися</button>
       </div>
+    </section>
+
+    <!-- Main Screen Upcoming Goals Strip -->
+    <section id="mainGoalsCard" class="main-goals-card">
+      <div class="main-goals-head">
+        <span id="mainGoalsTitle">🎯 Найближчі цілі</span>
+        <button id="addGoalFromMainBtn" class="pill-btn" type="button">+ Ціль</button>
+      </div>
+      <div id="mainGoalsList" class="main-goals-list"></div>
     </section>
 
     <!-- Navigation Tabs -->
@@ -268,8 +277,24 @@
         </form>
       </div>
     </div>
+    <!-- Card Preview Modal -->
+    <div id="cardModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+      <div class="modal-backdrop" id="cardBackdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <h2 id="cardModalTitle">Ваша картка</h2>
+          <button id="closeCardBtn" class="icon-btn" type="button" aria-label="Закрити">✕</button>
+        </div>
+        <img id="cardPreviewImg" class="card-preview-img" alt="Life Countdown Card" />
+        <div class="modal-actions">
+          <button type="button" id="backCardBtn" class="btn-secondary">Назад</button>
+          <button type="button" id="downloadCardBtn" class="btn-primary">Зберегти / Поділитися</button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
