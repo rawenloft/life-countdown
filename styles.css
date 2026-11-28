@@ -38,7 +38,6 @@ html, body {
   gap: 12px;
 }
 
-/* Header */
 .header {
   display: flex;
   align-items: center;
@@ -112,7 +111,6 @@ html, body {
   transform: scale(0.95);
 }
 
-/* Shared Preview Banner */
 .shared-banner {
   display: flex;
   align-items: center;
@@ -130,7 +128,6 @@ html, body {
   display: none;
 }
 
-/* Hero Countdown Card */
 .hero-card {
   background: var(--bg-sec);
   border: 1px solid var(--border);
@@ -272,7 +269,6 @@ html, body {
   color: var(--hint);
 }
 
-/* Tabs */
 .tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -300,7 +296,6 @@ html, body {
   color: var(--accent-text);
 }
 
-/* Panels */
 .panel {
   display: none;
   flex-direction: column;
@@ -349,7 +344,6 @@ html, body {
 .dot.current { background: var(--now); }
 .dot.future { background: var(--future); }
 
-/* Monthly Calendar */
 .cal-controls {
   display: flex;
   align-items: center;
@@ -480,7 +474,6 @@ html, body {
 .cal-cell.birthday::after { background: var(--gold); }
 .cal-cell.endday::after { background: var(--now); }
 
-/* Inspector Card */
 .inspector-card {
   background: var(--bg-sec);
   border: 1px solid var(--border);
@@ -499,7 +492,6 @@ html, body {
   margin-top: 3px;
 }
 
-/* Life Years Grid */
 .years-grid {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
@@ -548,7 +540,6 @@ html, body {
   50% { box-shadow: 0 0 0 5px rgba(255, 92, 124, 0); }
 }
 
-/* Life Weeks Canvas */
 .weeks-canvas-wrap {
   background: var(--bg-sec);
   border: 1px solid var(--border);
@@ -564,7 +555,6 @@ html, body {
   cursor: pointer;
 }
 
-/* Milestones */
 .milestones-list {
   display: flex;
   flex-direction: column;
@@ -608,7 +598,6 @@ html, body {
   color: var(--hint);
 }
 
-/* Settings Modal */
 .modal.hidden {
   display: none;
 }

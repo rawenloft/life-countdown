@@ -1,87 +1,20 @@
 (() => {
   const tg = window.Telegram?.WebApp;
-  const detectedLang = tg?.initDataUnsafe?.user?.language_code === 'uk' ? 'uk' : 'en';
 
   const DEFAULT_SETTINGS = {
     birthDate: '1985-08-07',
     targetAge: 90,
     endRule: 'birthday', // 'birthday' | 'year_end'
-    lang: detectedLang, // 'en' | 'uk'
+    lang: 'uk', // 'uk' | 'en'
   };
 
-  const STORAGE_KEY = 'memento_life_tma_v1';
+  const STORAGE_KEY = 'memento_life_tma_v2';
   const MS_PER_DAY = 86400000;
 
   // Optional: set your bot/app slug (e.g. 'my_life_countdown_bot/countdown') for deep links
   const TELEGRAM_APP_PATH = '';
 
   const I18N = {
-    en: {
-      appTitle: 'Life Countdown',
-      langSwitchBtn: 'UK',
-      useMine: 'Use Mine',
-      viewingShared: (dateStr, age) => `Viewing shared: ${dateStr} • Age ${age}`,
-      remainingUntil: (dateStr) => `TIME REMAINING UNTIL <strong>${dateStr.toUpperCase()}</strong>`,
-      livedSince: (dateStr) => `TIME LIVED SINCE <strong>${dateStr.toUpperCase()}</strong>`,
-      modeRemaining: 'Remaining',
-      modeLived: 'Lived',
-      units: ['YRS', 'MOS', 'DAYS', 'HRS', 'MIN', 'SEC'],
-      daysLeft: 'Days Left',
-      weeksLeft: 'Weeks Left',
-      remainingLabel: 'Remaining',
-      daysLived: 'Days Lived',
-      weeksLived: 'Weeks Lived',
-      livedLabel: 'Lived',
-      weekShort: (w, d) => `${w}w ${d}d`,
-      bornMeta: (dateStr) => `Born ${dateStr}`,
-      livedPctMeta: (pct) => `${pct}% lived`,
-      tabs: { calendar: 'Calendar', years: 'Life Years', weeks: 'Life Weeks', milestones: 'Milestones' },
-      jumps: { birth: 'Birth', today: 'Today', end: 'End Date' },
-      weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-      monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-      monthsFull: [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December',
-      ],
-      beforeBirth: (d) => `${d} days before your birth.`,
-      afterEnd: (d) => `${d} days after your target end date.`,
-      dayInspector: (dayNum, age, daysLeft, wLeft, dRem) =>
-        `Day #${dayNum} of life (Age ${age}) • ${daysLeft} days (${wLeft}w ${dRem}d) remaining.`,
-      yearsPanelTitle: 'Each square = 1 year of life',
-      legendLived: 'Lived',
-      legendNow: 'Now',
-      legendLeft: 'Left',
-      yearTapTitle: 'Tap a year',
-      yearTapSub: 'Inspect age, dates, and remaining time for any year.',
-      yearStatus: { lived: 'Lived', current: 'Current Year', future: 'Future Year' },
-      yearTitle: (age, y1, y2, status) => `Age ${age} (${y1}–${y2}) • ${status}`,
-      yearSubFuture: (d1, d2, days) => `${d1} → ${d2} • Starts in ${days} days.`,
-      yearSubCurrent: (d1, d2, days) => `${d1} → ${d2} • ${days} days left in this year.`,
-      yearSubLived: (d1, d2) => `${d1} → ${d2} • Completed.`,
-      weeksTitle: (total) => `Each dot = 1 week (${total} weeks total)`,
-      weekTapTitle: 'Tap any week on the grid',
-      weekTapSub: 'See the exact week dates and your age during that week.',
-      weekStatus: { lived: 'Lived', current: 'Current Week', future: 'Future Week' },
-      weekTitle: (r, w, idx, status) => `Year ${r}, Week ${w} (Week #${idx}) • ${status}`,
-      milestonesTitle: 'Key Life Milestones',
-      milestoneDays: (d) => `${d} Days Lived`,
-      milestoneHalf: '50% of Lifespan',
-      milestoneBday: (age) => `${age}th Birthday`,
-      daysAgo: (d) => `${d}d ago`,
-      inDays: (d) => `in ${d}d`,
-      settingsTitle: 'Countdown Settings',
-      fieldLang: 'Language / Мова',
-      fieldBirth: 'Birth Date',
-      fieldAge: 'Target Lifespan (Years)',
-      fieldRule: 'End Date Rule',
-      optRuleBirthday: 'On target birthday (e.g. Aug 7, 2075)',
-      optRuleYearEnd: 'End of target year (day before 91st)',
-      resetBtn: 'Reset Default',
-      saveBtn: 'Save',
-      mainBtnShare: 'Share My Countdown',
-      shareText: (days, weeks, endStr) =>
-        `⏳ I have ${days} days (${weeks} weeks) left until ${endStr}. Check yours:`,
-    },
     uk: {
       appTitle: 'Відлік життя',
       langSwitchBtn: 'EN',
@@ -148,6 +81,72 @@
       shareText: (days, weeks, endStr) =>
         `⏳ Мені залишилось ${days} днів (${weeks} тижнів) до ${endStr}. Перевір свій відлік:`,
     },
+    en: {
+      appTitle: 'Life Countdown',
+      langSwitchBtn: 'UK',
+      useMine: 'Use Mine',
+      viewingShared: (dateStr, age) => `Viewing shared: ${dateStr} • Age ${age}`,
+      remainingUntil: (dateStr) => `TIME REMAINING UNTIL <strong>${dateStr.toUpperCase()}</strong>`,
+      livedSince: (dateStr) => `TIME LIVED SINCE <strong>${dateStr.toUpperCase()}</strong>`,
+      modeRemaining: 'Remaining',
+      modeLived: 'Lived',
+      units: ['YRS', 'MOS', 'DAYS', 'HRS', 'MIN', 'SEC'],
+      daysLeft: 'Days Left',
+      weeksLeft: 'Weeks Left',
+      remainingLabel: 'Remaining',
+      daysLived: 'Days Lived',
+      weeksLived: 'Weeks Lived',
+      livedLabel: 'Lived',
+      weekShort: (w, d) => `${w}w ${d}d`,
+      bornMeta: (dateStr) => `Born ${dateStr}`,
+      livedPctMeta: (pct) => `${pct}% lived`,
+      tabs: { calendar: 'Calendar', years: 'Life Years', weeks: 'Life Weeks', milestones: 'Milestones' },
+      jumps: { birth: 'Birth', today: 'Today', end: 'End Date' },
+      weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      monthsFull: [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December',
+      ],
+      beforeBirth: (d) => `${d} days before your birth.`,
+      afterEnd: (d) => `${d} days after your target end date.`,
+      dayInspector: (dayNum, age, daysLeft, wLeft, dRem) =>
+        `Day #${dayNum} of life (Age ${age}) • ${daysLeft} days (${wLeft}w ${dRem}d) remaining.`,
+      yearsPanelTitle: 'Each square = 1 year of life',
+      legendLived: 'Lived',
+      legendNow: 'Now',
+      legendLeft: 'Left',
+      yearTapTitle: 'Tap a year',
+      yearTapSub: 'Inspect age, dates, and remaining time for any year.',
+      yearStatus: { lived: 'Lived', current: 'Current Year', future: 'Future Year' },
+      yearTitle: (age, y1, y2, status) => `Age ${age} (${y1}–${y2}) • ${status}`,
+      yearSubFuture: (d1, d2, days) => `${d1} → ${d2} • Starts in ${days} days.`,
+      yearSubCurrent: (d1, d2, days) => `${d1} → ${d2} • ${days} days left in this year.`,
+      yearSubLived: (d1, d2) => `${d1} → ${d2} • Completed.`,
+      weeksTitle: (total) => `Each dot = 1 week (${total} weeks total)`,
+      weekTapTitle: 'Tap any week on the grid',
+      weekTapSub: 'See the exact week dates and your age during that week.',
+      weekStatus: { lived: 'Lived', current: 'Current Week', future: 'Future Week' },
+      weekTitle: (r, w, idx, status) => `Year ${r}, Week ${w} (Week #${idx}) • ${status}`,
+      milestonesTitle: 'Key Life Milestones',
+      milestoneDays: (d) => `${d} Days Lived`,
+      milestoneHalf: '50% of Lifespan',
+      milestoneBday: (age) => `${age}th Birthday`,
+      daysAgo: (d) => `${d}d ago`,
+      inDays: (d) => `in ${d}d`,
+      settingsTitle: 'Countdown Settings',
+      fieldLang: 'Language / Мова',
+      fieldBirth: 'Birth Date',
+      fieldAge: 'Target Lifespan (Years)',
+      fieldRule: 'End Date Rule',
+      optRuleBirthday: 'On target birthday (e.g. Aug 7, 2075)',
+      optRuleYearEnd: 'End of target year (day before 91st)',
+      resetBtn: 'Reset Default',
+      saveBtn: 'Save',
+      mainBtnShare: 'Share My Countdown',
+      shareText: (days, weeks, endStr) =>
+        `⏳ I have ${days} days (${weeks} weeks) left until ${endStr}. Check yours:`,
+    },
   };
 
   const haptic = {
@@ -156,11 +155,10 @@
     success: () => tg?.HapticFeedback?.notificationOccurred?.('success'),
   };
 
-  // State
   let ownSettings = { ...DEFAULT_SETTINGS };
   let settings = { ...DEFAULT_SETTINGS };
   let isViewingShared = false;
-  let countdownMode = 'remaining'; // 'remaining' | 'lived'
+  let countdownMode = 'remaining';
   let viewYear = new Date().getFullYear();
   let viewMonth = new Date().getMonth();
   let selectedDateStr = toISODate(new Date());
@@ -168,7 +166,7 @@
   let selectedWeekIndex = null;
 
   const $ = (id) => document.getElementById(id);
-  const t = () => I18N[ownSettings.lang] || I18N.en;
+  const t = () => I18N[ownSettings.lang] || I18N.uk;
 
   function parseISODate(str) {
     const [y, m, d] = str.split('-').map(Number);
@@ -864,7 +862,7 @@
       e.preventDefault();
       haptic.success();
       saveSettings({
-        lang: $('inputLang').value === 'uk' ? 'uk' : 'en',
+        lang: $('inputLang').value === 'en' ? 'en' : 'uk',
         birthDate: $('inputBirthDate').value || DEFAULT_SETTINGS.birthDate,
         targetAge: Math.max(1, Math.min(150, Number($('inputTargetAge').value) || 90)),
         endRule: $('inputEndRule').value || 'birthday',

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Life Countdown — Interactive Calendar</title>
+  <title>Відлік життя — Інтерактивний календар</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div id="app" class="app">
@@ -13,11 +13,11 @@
     <header class="header">
       <div class="header-left">
         <div class="badge" id="userBadge">Memento</div>
-        <h1 class="title" id="appTitle">Life Countdown</h1>
+        <h1 class="title" id="appTitle">Відлік життя</h1>
       </div>
       <div class="header-actions">
-        <button id="langToggleBtn" class="lang-btn" type="button" aria-label="Switch language">UK</button>
-        <button id="openSettingsBtn" class="icon-btn" aria-label="Settings" title="Settings">
+        <button id="langToggleBtn" class="lang-btn" type="button" aria-label="Switch language">EN</button>
+        <button id="openSettingsBtn" class="icon-btn" aria-label="Налаштування" title="Налаштування">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -28,46 +28,46 @@
 
     <!-- Shared Countdown Preview Banner -->
     <div id="sharedBanner" class="shared-banner hidden">
-      <span id="sharedBannerText">Viewing a shared countdown</span>
-      <button id="exitSharedBtn" class="pill-btn" type="button">Use Mine</button>
+      <span id="sharedBannerText">Спільний перегляд</span>
+      <button id="exitSharedBtn" class="pill-btn" type="button">Мої дати</button>
     </div>
 
     <!-- Live Ticking Countdown Card -->
     <section class="hero-card" aria-live="polite">
       <div class="hero-top">
-        <span class="hero-label" id="countdownModeLabel">TIME REMAINING UNTIL <strong id="endDateLabel">AUG 7, 2075</strong></span>
-        <button id="toggleModeBtn" class="pill-btn" type="button">Remaining</button>
+        <span class="hero-label" id="countdownModeLabel">ЗАЛИШИЛОСЯ ДО <strong id="endDateLabel">7 СЕРП 2075</strong></span>
+        <button id="toggleModeBtn" class="pill-btn" type="button">Залишилось</button>
       </div>
 
       <div class="ticker-grid" id="tickerGrid">
         <div class="ticker-unit">
           <span class="ticker-val" id="tickYears">00</span>
-          <span class="ticker-name" id="labelYears">YRS</span>
+          <span class="ticker-name" id="labelYears">РОКІВ</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit">
           <span class="ticker-val" id="tickMonths">00</span>
-          <span class="ticker-name" id="labelMonths">MOS</span>
+          <span class="ticker-name" id="labelMonths">МІС</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit">
           <span class="ticker-val" id="tickDays">00</span>
-          <span class="ticker-name" id="labelDays">DAYS</span>
+          <span class="ticker-name" id="labelDays">ДНІВ</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit">
           <span class="ticker-val" id="tickHours">00</span>
-          <span class="ticker-name" id="labelHours">HRS</span>
+          <span class="ticker-name" id="labelHours">ГОД</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit">
           <span class="ticker-val" id="tickMins">00</span>
-          <span class="ticker-name" id="labelMins">MIN</span>
+          <span class="ticker-name" id="labelMins">ХВ</span>
         </div>
         <div class="ticker-sep">:</div>
         <div class="ticker-unit accent">
           <span class="ticker-val" id="tickSecs">00</span>
-          <span class="ticker-name" id="labelSecs">SEC</span>
+          <span class="ticker-name" id="labelSecs">СЕК</span>
         </div>
       </div>
 
@@ -75,15 +75,15 @@
       <div class="stats-row">
         <div class="stat-box">
           <div class="stat-value" id="statDays">—</div>
-          <div class="stat-label" id="statDaysLabel">Days Left</div>
+          <div class="stat-label" id="statDaysLabel">Днів залишилось</div>
         </div>
         <div class="stat-box">
           <div class="stat-value" id="statWeeks">—</div>
-          <div class="stat-label" id="statWeeksLabel">Weeks Left</div>
+          <div class="stat-label" id="statWeeksLabel">Тижнів залишилось</div>
         </div>
         <div class="stat-box">
           <div class="stat-value" id="statPercent">—</div>
-          <div class="stat-label" id="statPercentLabel">Remaining</div>
+          <div class="stat-label" id="statPercentLabel">Залишилось</div>
         </div>
       </div>
 
@@ -93,18 +93,18 @@
           <div class="progress-fill" id="progressFill" style="width: 0%"></div>
         </div>
         <div class="progress-meta">
-          <span id="birthDateMeta">Born Aug 7, 1985</span>
-          <span id="livedPctMeta">0% lived</span>
+          <span id="birthDateMeta">Народження: 7 серп 1985</span>
+          <span id="livedPctMeta">0% прожито</span>
         </div>
       </div>
     </section>
 
     <!-- Navigation Tabs -->
     <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="calendar" id="tabCalendar" role="tab" aria-selected="true">Calendar</button>
-      <button class="tab" data-tab="years" id="tabYears" role="tab" aria-selected="false">Life Years</button>
-      <button class="tab" data-tab="weeks" id="tabWeeks" role="tab" aria-selected="false">Life Weeks</button>
-      <button class="tab" data-tab="milestones" id="tabMilestones" role="tab" aria-selected="false">Milestones</button>
+      <button class="tab active" data-tab="calendar" id="tabCalendar" role="tab" aria-selected="true">Календар</button>
+      <button class="tab" data-tab="years" id="tabYears" role="tab" aria-selected="false">Роки життя</button>
+      <button class="tab" data-tab="weeks" id="tabWeeks" role="tab" aria-selected="false">Тижні життя</button>
+      <button class="tab" data-tab="milestones" id="tabMilestones" role="tab" aria-selected="false">Віхи</button>
     </nav>
 
     <!-- Tab Panels -->
@@ -112,71 +112,71 @@
       <!-- 1. Interactive Monthly Calendar -->
       <section id="panel-calendar" class="panel active">
         <div class="cal-controls">
-          <button id="prevMonthBtn" class="nav-btn" type="button" aria-label="Previous month">‹</button>
+          <button id="prevMonthBtn" class="nav-btn" type="button" aria-label="Попередній місяць">‹</button>
           <div class="cal-selectors">
-            <select id="calMonthSelect" class="select-input" aria-label="Month"></select>
-            <select id="calYearSelect" class="select-input" aria-label="Year"></select>
+            <select id="calMonthSelect" class="select-input" aria-label="Місяць"></select>
+            <select id="calYearSelect" class="select-input" aria-label="Рік"></select>
           </div>
-          <button id="nextMonthBtn" class="nav-btn" type="button" aria-label="Next month">›</button>
+          <button id="nextMonthBtn" class="nav-btn" type="button" aria-label="Наступний місяць">›</button>
         </div>
 
         <div class="quick-jumps">
-          <button class="chip-btn" data-jump="birth" id="jumpBirth" type="button">Birth</button>
-          <button class="chip-btn active" data-jump="today" id="jumpToday" type="button">Today</button>
-          <button class="chip-btn" data-jump="end" id="jumpEnd" type="button">End Date</button>
+          <button class="chip-btn" data-jump="birth" id="jumpBirth" type="button">Народження</button>
+          <button class="chip-btn active" data-jump="today" id="jumpToday" type="button">Сьогодні</button>
+          <button class="chip-btn" data-jump="end" id="jumpEnd" type="button">Кінець</button>
         </div>
 
         <div class="cal-weekdays" id="calWeekdays">
-          <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Нд</span>
         </div>
         <div id="calGrid" class="cal-grid"></div>
 
         <div id="calInspector" class="inspector-card">
-          <div class="inspector-title" id="inspectorTitle">Select any day</div>
-          <div class="inspector-sub" id="inspectorSub">Tap a date to see how many days remain from that day.</div>
+          <div class="inspector-title" id="inspectorTitle">Оберіть день</div>
+          <div class="inspector-sub" id="inspectorSub">Натисніть на дату, щоб побачити залишок часу.</div>
         </div>
       </section>
 
       <!-- 2. Life Years Grid -->
       <section id="panel-years" class="panel">
         <div class="panel-header">
-          <span class="panel-title" id="yearsPanelTitle">Each square = 1 year of life</span>
+          <span class="panel-title" id="yearsPanelTitle">Кожен квадрат = 1 рік життя</span>
           <div class="legend">
-            <span class="legend-item"><i class="dot lived"></i><span class="lbl-lived">Lived</span></span>
-            <span class="legend-item"><i class="dot current"></i><span class="lbl-now">Now</span></span>
-            <span class="legend-item"><i class="dot future"></i><span class="lbl-left">Left</span></span>
+            <span class="legend-item"><i class="dot lived"></i><span class="lbl-lived">Прожито</span></span>
+            <span class="legend-item"><i class="dot current"></i><span class="lbl-now">Зараз</span></span>
+            <span class="legend-item"><i class="dot future"></i><span class="lbl-left">Попереду</span></span>
           </div>
         </div>
         <div id="yearsGrid" class="years-grid"></div>
         <div id="yearInspector" class="inspector-card">
-          <div class="inspector-title" id="yearInspectorTitle">Tap a year</div>
-          <div class="inspector-sub" id="yearInspectorSub">Inspect age, dates, and remaining time for any year.</div>
+          <div class="inspector-title" id="yearInspectorTitle">Оберіть рік</div>
+          <div class="inspector-sub" id="yearInspectorSub">Натисніть на рік, щоб побачити дати та залишок часу.</div>
         </div>
       </section>
 
       <!-- 3. Life Weeks Canvas -->
       <section id="panel-weeks" class="panel">
         <div class="panel-header">
-          <span class="panel-title" id="weeksTitle">Each dot = 1 week (52/year)</span>
+          <span class="panel-title" id="weeksTitle">Кожна крапка = 1 тиждень</span>
           <div class="legend">
-            <span class="legend-item"><i class="dot lived"></i><span class="lbl-lived">Lived</span></span>
-            <span class="legend-item"><i class="dot current"></i><span class="lbl-now">Now</span></span>
-            <span class="legend-item"><i class="dot future"></i><span class="lbl-left">Left</span></span>
+            <span class="legend-item"><i class="dot lived"></i><span class="lbl-lived">Прожито</span></span>
+            <span class="legend-item"><i class="dot current"></i><span class="lbl-now">Зараз</span></span>
+            <span class="legend-item"><i class="dot future"></i><span class="lbl-left">Попереду</span></span>
           </div>
         </div>
         <div class="weeks-canvas-wrap">
           <canvas id="weeksCanvas"></canvas>
         </div>
         <div id="weekInspector" class="inspector-card">
-          <div class="inspector-title" id="weekInspectorTitle">Tap any week on the grid</div>
-          <div class="inspector-sub" id="weekInspectorSub">See the exact week dates and your age during that week.</div>
+          <div class="inspector-title" id="weekInspectorTitle">Натисніть на будь-який тиждень</div>
+          <div class="inspector-sub" id="weekInspectorSub">Перегляньте точні дати тижня та ваш вік.</div>
         </div>
       </section>
 
       <!-- 4. Milestones -->
       <section id="panel-milestones" class="panel">
         <div class="panel-header">
-          <span class="panel-title" id="milestonesPanelTitle">Key Life Milestones</span>
+          <span class="panel-title" id="milestonesPanelTitle">Ключові віхи життя</span>
         </div>
         <div id="milestonesList" class="milestones-list"></div>
       </section>
@@ -188,41 +188,41 @@
       <div class="modal-sheet">
         <div class="modal-handle"></div>
         <div class="modal-header">
-          <h2 id="settingsTitle">Countdown Settings</h2>
-          <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close">✕</button>
+          <h2 id="settingsTitle">Налаштування відліку</h2>
+          <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Закрити">✕</button>
         </div>
         <form id="settingsForm" class="settings-form">
           <label class="field">
-            <span id="fieldLangLabel">Language / Мова</span>
+            <span id="fieldLangLabel">Мова / Language</span>
             <select id="inputLang">
-              <option value="en">English</option>
               <option value="uk">Українська</option>
+              <option value="en">English</option>
             </select>
           </label>
           <label class="field">
-            <span id="fieldBirthLabel">Birth Date</span>
+            <span id="fieldBirthLabel">Дата народження</span>
             <input type="date" id="inputBirthDate" required />
           </label>
           <label class="field">
-            <span id="fieldAgeLabel">Target Lifespan (Years)</span>
+            <span id="fieldAgeLabel">Цільова тривалість життя (років)</span>
             <input type="number" id="inputTargetAge" min="1" max="150" required />
           </label>
           <label class="field">
-            <span id="fieldRuleLabel">End Date Rule</span>
+            <span id="fieldRuleLabel">Правило кінцевої дати</span>
             <select id="inputEndRule">
-              <option value="birthday" id="optRuleBirthday">On target birthday (e.g. Aug 7, 2075)</option>
-              <option value="year_end" id="optRuleYearEnd">End of target year (day before 91st)</option>
+              <option value="birthday" id="optRuleBirthday">У цільовий день народження (напр. 7 серп 2075)</option>
+              <option value="year_end" id="optRuleYearEnd">Кінець цільового року (перед 91-річчям)</option>
             </select>
           </label>
           <div class="modal-actions">
-            <button type="button" id="resetSettingsBtn" class="btn-secondary">Reset Default</button>
-            <button type="submit" id="saveSettingsBtn" class="btn-primary">Save</button>
+            <button type="button" id="resetSettingsBtn" class="btn-secondary">Скинути</button>
+            <button type="submit" id="saveSettingsBtn" class="btn-primary">Зберегти</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
