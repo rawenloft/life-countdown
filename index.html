@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Відлік життя — Інтерактивний календар</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div id="app" class="app">
@@ -182,7 +182,7 @@
       </section>
     </main>
 
-    <!-- Settings Modal -->
+    <!-- Settings / Onboarding Modal -->
     <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-backdrop" id="settingsBackdrop"></div>
       <div class="modal-sheet">
@@ -191,6 +191,7 @@
           <h2 id="settingsTitle">Налаштування відліку</h2>
           <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Закрити">✕</button>
         </div>
+        <p id="onboardingNote" class="onboarding-note hidden"></p>
         <form id="settingsForm" class="settings-form">
           <label class="field">
             <span id="fieldLangLabel">Мова / Language</span>
@@ -205,7 +206,7 @@
           </label>
           <label class="field">
             <span id="fieldAgeLabel">Цільова тривалість життя (років)</span>
-            <input type="number" id="inputTargetAge" min="1" max="150" required />
+            <input type="number" id="inputTargetAge" min="1" max="150" placeholder="90" required />
           </label>
           <label class="field">
             <span id="fieldRuleLabel">Правило кінцевої дати</span>
@@ -223,6 +224,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

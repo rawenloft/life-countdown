@@ -19,6 +19,10 @@
       appTitle: 'Відлік життя',
       langSwitchBtn: 'EN',
       useMine: 'Мої дати',
+      createMine: 'Створити свій',
+      onboardingTitle: 'Налаштуйте свій відлік',
+      onboardingNote: 'Введіть вашу дату народження та скільки років плануєте прожити, щоб запустити персональний відлік.',
+      startBtn: 'Почати відлік',
       viewingShared: (dateStr, age) => `Спільний перегляд: ${dateStr} • ${age} р.`,
       remainingUntil: (dateStr) => `ЗАЛИШИЛОСЯ ДО <strong>${dateStr.toUpperCase()}</strong>`,
       livedSince: (dateStr) => `ПРОЖИТО ВІД <strong>${dateStr.toUpperCase()}</strong>`,
@@ -85,6 +89,10 @@
       appTitle: 'Life Countdown',
       langSwitchBtn: 'UK',
       useMine: 'Use Mine',
+      createMine: 'Create Mine',
+      onboardingTitle: 'Set Up Your Countdown',
+      onboardingNote: 'Enter your date of birth and how many years you want to live to start your personal countdown.',
+      startBtn: 'Start Countdown',
       viewingShared: (dateStr, age) => `Viewing shared: ${dateStr} • Age ${age}`,
       remainingUntil: (dateStr) => `TIME REMAINING UNTIL <strong>${dateStr.toUpperCase()}</strong>`,
       livedSince: (dateStr) => `TIME LIVED SINCE <strong>${dateStr.toUpperCase()}</strong>`,
@@ -157,7 +165,9 @@
 
   let ownSettings = { ...DEFAULT_SETTINGS };
   let settings = { ...DEFAULT_SETTINGS };
+  let hasConfigured = false;
   let isViewingShared = false;
+  let isOnboarding = false;
   let countdownMode = 'remaining';
   let viewYear = new Date().getFullYear();
   let viewMonth = new Date().getMonth();
@@ -267,7 +277,10 @@
   function loadSettings(cb) {
     try {
       const local = localStorage.getItem(STORAGE_KEY);
-      if (local) ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(local) };
+      if (local) {
+        ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(local) };
+        hasConfigured = true;
+      }
     } catch (_) {}
 
     const applyInitial = () => {
@@ -287,6 +300,7 @@
         if (!err && val) {
           try {
             ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(val) };
+            hasConfigured = true;
           } catch (_) {}
         }
         applyInitial();
@@ -298,6 +312,7 @@
 
   function saveSettings(newSettings) {
     ownSettings = { ...ownSettings, ...newSettings };
+    hasConfigured = true;
     isViewingShared = false;
     settings = { ...ownSettings };
     const raw = JSON.stringify(ownSettings);
@@ -316,7 +331,7 @@
     document.documentElement.lang = ownSettings.lang;
     $('appTitle').textContent = dict.appTitle;
     $('langToggleBtn').textContent = dict.langSwitchBtn;
-    $('exitSharedBtn').textContent = dict.useMine;
+    $('exitSharedBtn').textContent = hasConfigured ? dict.useMine : dict.createMine;
 
     const unitIds = ['labelYears', 'labelMonths', 'labelDays', 'labelHours', 'labelMins', 'labelSecs'];
     unitIds.forEach((id, i) => {
@@ -353,7 +368,8 @@
 
     $('milestonesPanelTitle').textContent = dict.milestonesTitle;
 
-    $('settingsTitle').textContent = dict.settingsTitle;
+    $('settingsTitle').textContent = isOnboarding ? dict.onboardingTitle : dict.settingsTitle;
+    $('onboardingNote').textContent = dict.onboardingNote;
     $('fieldLangLabel').textContent = dict.fieldLang;
     $('fieldBirthLabel').textContent = dict.fieldBirth;
     $('fieldAgeLabel').textContent = dict.fieldAge;
@@ -361,7 +377,7 @@
     $('optRuleBirthday').textContent = dict.optRuleBirthday;
     $('optRuleYearEnd').textContent = dict.optRuleYearEnd;
     $('resetSettingsBtn').textContent = dict.resetBtn;
-    $('saveSettingsBtn').textContent = dict.saveBtn;
+    $('saveSettingsBtn').textContent = isOnboarding ? dict.startBtn : dict.saveBtn;
 
     if (tg?.MainButton) {
       tg.MainButton.setText(dict.mainBtnShare);
@@ -736,20 +752,48 @@
     });
   }
 
+  function openModal(mandatory = false) {
+    isOnboarding = mandatory;
+    haptic.tap();
+    $('inputLang').value = ownSettings.lang;
+    $('inputBirthDate').value = mandatory ? '' : ownSettings.birthDate;
+    $('inputTargetAge').value = mandatory ? '' : ownSettings.targetAge;
+    $('inputEndRule').value = ownSettings.endRule;
+
+    $('closeSettingsBtn').classList.toggle('hidden', mandatory);
+    $('resetSettingsBtn').classList.toggle('hidden', mandatory);
+    $('onboardingNote').classList.toggle('hidden', !mandatory);
+    applyStaticTranslations();
+    $('settingsModal').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    if (isOnboarding) return;
+    $('settingsModal').classList.add('hidden');
+  }
+
   function bindEvents() {
     $('langToggleBtn').addEventListener('click', () => {
       haptic.tap();
       const nextLang = ownSettings.lang === 'uk' ? 'en' : 'uk';
       ownSettings.lang = nextLang;
       settings.lang = nextLang;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(ownSettings));
-      } catch (_) {}
-      if (tg?.CloudStorage?.setItem) {
+      if (hasConfigured) {
         try {
-          tg.CloudStorage.setItem(STORAGE_KEY, JSON.stringify(ownSettings));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(ownSettings));
         } catch (_) {}
+        if (tg?.CloudStorage?.setItem) {
+          try {
+            tg.CloudStorage.setItem(STORAGE_KEY, JSON.stringify(ownSettings));
+          } catch (_) {}
+        }
       }
+      refreshAll();
+    });
+
+    $('inputLang').addEventListener('change', (e) => {
+      ownSettings.lang = e.target.value === 'en' ? 'en' : 'uk';
+      settings.lang = ownSettings.lang;
       refreshAll();
     });
 
@@ -829,45 +873,42 @@
 
     $('exitSharedBtn').addEventListener('click', () => {
       haptic.tap();
+      if (!hasConfigured) {
+        openModal(true);
+        return;
+      }
       isViewingShared = false;
       settings = { ...ownSettings };
       refreshAll();
     });
 
-    const openModal = () => {
-      haptic.tap();
-      $('inputLang').value = ownSettings.lang;
-      $('inputBirthDate').value = ownSettings.birthDate;
-      $('inputTargetAge').value = ownSettings.targetAge;
-      $('inputEndRule').value = ownSettings.endRule;
-      $('settingsModal').classList.remove('hidden');
-    };
-
-    const closeModal = () => {
-      $('settingsModal').classList.add('hidden');
-    };
-
-    $('openSettingsBtn').addEventListener('click', openModal);
+    $('openSettingsBtn').addEventListener('click', () => openModal(false));
     $('closeSettingsBtn').addEventListener('click', closeModal);
     $('settingsBackdrop').addEventListener('click', closeModal);
 
     $('resetSettingsBtn').addEventListener('click', () => {
       haptic.tap();
       saveSettings(DEFAULT_SETTINGS);
+      isOnboarding = false;
       closeModal();
       refreshAll();
     });
 
     $('settingsForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const birthVal = $('inputBirthDate').value;
+      const ageVal = Number($('inputTargetAge').value);
+      if (!birthVal || !ageVal) return;
+
       haptic.success();
       saveSettings({
         lang: $('inputLang').value === 'en' ? 'en' : 'uk',
-        birthDate: $('inputBirthDate').value || DEFAULT_SETTINGS.birthDate,
-        targetAge: Math.max(1, Math.min(150, Number($('inputTargetAge').value) || 90)),
+        birthDate: birthVal,
+        targetAge: Math.max(1, Math.min(150, ageVal)),
         endRule: $('inputEndRule').value || 'birthday',
       });
-      closeModal();
+      isOnboarding = false;
+      $('settingsModal').classList.add('hidden');
       refreshAll();
     });
   }
@@ -910,6 +951,9 @@
       bindEvents();
       refreshAll();
       setInterval(updateTicker, 1000);
+      if (!isViewingShared && !hasConfigured) {
+        openModal(true);
+      }
     });
   }
 
