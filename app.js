@@ -16,7 +16,7 @@
   const MS_PER_DAY = 86400000;
 
   // Set your @BotFather /newapp slug here (e.g. 'my_life_countdown_bot/countdown') for native Telegram deep links
-  const TELEGRAM_APP_PATH = '';
+  const TELEGRAM_APP_PATH = 'my_life_count_bot/live_life';
 
   const I18N = {
     uk: {
@@ -479,12 +479,26 @@
     let localVal = null;
     try {
       localVal = localStorage.getItem(key);
-    } catch (_) {}
+    } catch (_) { }
 
-    if (tg?.CloudStorage?.getItem) {
-      tg.CloudStorage.getItem(key, (err, val) => {
-        cb(!err && val ? val : localVal);
-      });
+    const canUseCloud = isTelegramEnv && tg.isVersionAtLeast?.('6.9') && tg.CloudStorage?.getItem;
+    if (canUseCloud) {
+      let settled = false;
+      const done = (val) => {
+        if (settled) return;
+        settled = true;
+        cb(val);
+      };
+      const timer = setTimeout(() => done(localVal), 450);
+      try {
+        tg.CloudStorage.getItem(key, (err, val) => {
+          clearTimeout(timer);
+          done(!err && val ? val : localVal);
+        });
+      } catch (_) {
+        clearTimeout(timer);
+        done(localVal);
+      }
     } else {
       cb(localVal);
     }
@@ -493,11 +507,11 @@
   function storageSet(key, val) {
     try {
       localStorage.setItem(key, val);
-    } catch (_) {}
+    } catch (_) { }
     if (tg?.CloudStorage?.setItem) {
       try {
         tg.CloudStorage.setItem(key, val);
-      } catch (_) {}
+      } catch (_) { }
     }
   }
 
@@ -507,7 +521,7 @@
         try {
           ownSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(settingsRaw) };
           hasConfigured = true;
-        } catch (_) {}
+        } catch (_) { }
       }
 
       storageGet(GOALS_KEY, (goalsRaw) => {
@@ -515,7 +529,7 @@
           try {
             const parsed = JSON.parse(goalsRaw);
             if (Array.isArray(parsed)) goals = parsed;
-          } catch (_) {}
+          } catch (_) { }
         }
 
         storageGet(CELEBRATIONS_KEY, (celebRaw) => {
@@ -523,7 +537,7 @@
             try {
               const parsed = JSON.parse(celebRaw);
               if (Array.isArray(parsed)) celebrations = parsed;
-            } catch (_) {}
+            } catch (_) { }
           }
 
           storageGet(CIRCLE_KEY, (circleRaw) => {
@@ -531,7 +545,7 @@
               try {
                 const parsed = JSON.parse(circleRaw);
                 if (Array.isArray(parsed)) circle = parsed;
-              } catch (_) {}
+              } catch (_) { }
             }
 
             const shared = parseSharedParams();
@@ -558,6 +572,13 @@
     activeProfileName = null;
     settings = { ...ownSettings };
     storageSet(STORAGE_KEY, JSON.stringify(ownSettings));
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('startapp')) {
+        url.searchParams.delete('startapp');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      }
+    } catch (_) { }
   }
 
   function saveGoals() {
@@ -749,13 +770,15 @@
     const todayStr = toISODate(today);
     const birthStr = toISODate(birth);
     const endStr = toISODate(end);
-    const goalDates = new Set(goals.map((g) => g.date));
-    const celebMonthDays = new Set(
-      celebrations.map((c) => {
-        const dt = parseISODate(c.date);
-        return `${dt.getMonth()}-${dt.getDate()}`;
-      })
-    );
+    const goalDates = isViewingShared ? new Set() : new Set(goals.map((g) => g.date));
+    const celebMonthDays = isViewingShared
+      ? new Set()
+      : new Set(
+        celebrations.map((c) => {
+          const dt = parseISODate(c.date);
+          return `${dt.getMonth()}-${dt.getDate()}`;
+        })
+      );
 
     $('calMonthSelect').value = String(viewMonth);
     $('calYearSelect').value = String(viewYear);
@@ -834,6 +857,10 @@
     const list = $('dayGoalsList');
     list.innerHTML = '';
 
+    $('addGoalFromCalBtn').classList.toggle('hidden', isViewingShared);
+    $('addCelebFromCalBtn').classList.toggle('hidden', isViewingShared);
+    if (isViewingShared) return;
+
     goals
       .filter((g) => g.date === iso)
       .forEach((g) => {
@@ -888,9 +915,13 @@
   }
 
   function renderMainGoals() {
-    const dict = t();
+    const section = $('mainGoalsSection');
+    section.classList.toggle('hidden', isViewingShared);
     const list = $('mainGoalsList');
     list.innerHTML = '';
+    if (isViewingShared) return;
+
+    const dict = t();
 
     const now = new Date();
     const upcoming = goals
@@ -1100,20 +1131,25 @@
       items.push({ name: dict.milestoneBday(age), date: dt, kind: 'milestone' });
     }
 
-    goals.forEach((g) => {
-      items.push({ id: g.id, name: `🎯 ${g.title}`, date: parseISODate(g.date), kind: 'goal' });
-    });
+    $('addGoalFromTabBtn').classList.toggle('hidden', isViewingShared);
+    $('addCelebFromTabBtn').classList.toggle('hidden', isViewingShared);
 
-    celebrations.forEach((c) => {
-      const stats = getCelebrationStats(c.date, now, end);
-      items.push({
-        id: c.id,
-        name: `🎉 ${c.title}`,
-        sub: dict.celebSummary(formatNum(stats.remainingCount), stats.annivNum),
-        date: stats.nextDate,
-        kind: 'celeb',
+    if (!isViewingShared) {
+      goals.forEach((g) => {
+        items.push({ id: g.id, name: `🎯 ${g.title}`, date: parseISODate(g.date), kind: 'goal' });
       });
-    });
+
+      celebrations.forEach((c) => {
+        const stats = getCelebrationStats(c.date, now, end);
+        items.push({
+          id: c.id,
+          name: `🎉 ${c.title}`,
+          sub: dict.celebSummary(formatNum(stats.remainingCount), stats.annivNum),
+          date: stats.nextDate,
+          kind: 'celeb',
+        });
+      });
+    }
 
     items.sort((a, b) => a.date - b.date);
 
@@ -1343,7 +1379,7 @@
       try {
         await navigator.share({ files: [file], title: dict.appTitle });
         return;
-      } catch (_) {}
+      } catch (_) { }
     }
     const url = URL.createObjectURL(lastCardBlob);
     const a = document.createElement('a');
@@ -1379,12 +1415,32 @@
     };
   }
 
+  function updateTelegramMainButton() {
+    if (!tg?.MainButton) return;
+    if (isViewingShared) {
+      tg.MainButton.setText(hasConfigured ? t().useMine : t().createMine);
+    } else {
+      tg.MainButton.setText(t().mainBtnShare);
+    }
+  }
+
   function setupTelegramMainButton() {
     if (!tg?.MainButton) return;
-    tg.MainButton.setText(t().mainBtnShare);
+    updateTelegramMainButton();
     tg.MainButton.show();
     tg.MainButton.onClick(() => {
       haptic.tap();
+      if (isViewingShared) {
+        if (!hasConfigured) {
+          openModal(true);
+          return;
+        }
+        isViewingShared = false;
+        activeProfileName = null;
+        settings = { ...ownSettings };
+        refreshAll();
+        return;
+      }
       const { url, text } = getSharePayload();
       tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`);
     });
@@ -1483,7 +1539,7 @@
           try {
             await navigator.share({ title: t().appTitle, text, url });
             return;
-          } catch (_) {}
+          } catch (_) { }
         }
         try {
           await navigator.clipboard.writeText(`${text} ${url}`);
@@ -1491,7 +1547,7 @@
           setTimeout(() => {
             $('browserShareBtn').textContent = t().browserShareBtn;
           }, 2000);
-        } catch (_) {}
+        } catch (_) { }
       });
     }
 
@@ -1575,7 +1631,7 @@
       refreshAll();
     });
 
-    $('openSettingsBtn').addEventListener('click', () => openModal(false));
+    $('openSettingsBtn').addEventListener('click', () => openModal(isViewingShared && !hasConfigured));
     $('closeSettingsBtn').addEventListener('click', closeModal);
     $('settingsBackdrop').addEventListener('click', closeModal);
 
@@ -1705,7 +1761,7 @@
         setTimeout(() => {
           $('copyPrivateCodeBtn').textContent = t().copyBtn;
         }, 2000);
-      } catch (_) {}
+      } catch (_) { }
     });
   }
 
@@ -1723,6 +1779,7 @@
   function refreshAll() {
     applyStaticTranslations();
     updateSharedBanner();
+    updateTelegramMainButton();
     updateTicker();
     renderMainGoals();
     populateCalendarSelectors();
@@ -1744,8 +1801,8 @@
       setupTelegramMainButton();
     }
 
+    bindEvents();
     loadAllData(() => {
-      bindEvents();
       refreshAll();
       setInterval(updateTicker, 1000);
       if (!isViewingShared && !hasConfigured) {
