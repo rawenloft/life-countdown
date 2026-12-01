@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Відлік життя — Інтерактивний календар</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <div id="app" class="app">
@@ -224,7 +224,7 @@
     <!-- Settings / Onboarding Modal -->
     <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-backdrop" id="settingsBackdrop"></div>
-      <div class="modal-sheet">
+      <div class="modal-sheet scrollable-sheet">
         <div class="modal-handle"></div>
         <div class="modal-header">
           <h2 id="settingsTitle">Налаштування відліку</h2>
@@ -239,10 +239,15 @@
               <option value="en">English</option>
             </select>
           </label>
-          <label class="field">
+          <div class="field">
             <span id="fieldBirthLabel">Дата народження</span>
-            <input type="date" id="inputBirthDate" required />
-          </label>
+            <div class="date-picker-row" id="birthDatePicker" role="group" aria-labelledby="fieldBirthLabel">
+              <select id="birthDay" class="date-select date-day" aria-label="День" required></select>
+              <select id="birthMonth" class="date-select date-month" aria-label="Місяць" required></select>
+              <select id="birthYear" class="date-select date-year" aria-label="Рік" required></select>
+            </div>
+            <div id="birthDateError" class="form-error hidden"></div>
+          </div>
           <label class="field">
             <span id="fieldAgeLabel">До скількох років плануєте жити</span>
             <input type="number" id="inputTargetAge" min="1" max="150" placeholder="90" required />
@@ -265,7 +270,7 @@
     <!-- Add Personal Goal / Celebration Modal -->
     <div id="goalModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
       <div class="modal-backdrop" id="goalBackdrop"></div>
-      <div class="modal-sheet">
+      <div class="modal-sheet scrollable-sheet">
         <div class="modal-handle"></div>
         <div class="modal-header">
           <h2 id="goalModalTitle">Нова життєва ціль</h2>
@@ -283,10 +288,15 @@
             <span id="fieldGoalTitleLabel">Назва</span>
             <input type="text" id="inputGoalTitle" maxlength="60" placeholder="Наприклад: Подорож до Японії" required />
           </label>
-          <label class="field">
+          <div class="field">
             <span id="fieldGoalDateLabel">Дата</span>
-            <input type="date" id="inputGoalDate" required />
-          </label>
+            <div class="date-picker-row" id="goalDatePicker" role="group" aria-labelledby="fieldGoalDateLabel">
+              <select id="goalDay" class="date-select date-day" aria-label="День" required></select>
+              <select id="goalMonth" class="date-select date-month" aria-label="Місяць" required></select>
+              <select id="goalYear" class="date-select date-year" aria-label="Рік" required></select>
+            </div>
+            <div id="goalDateError" class="form-error hidden"></div>
+          </div>
           <div class="modal-actions">
             <button type="button" id="cancelGoalBtn" class="btn-secondary">Скасувати</button>
             <button type="submit" id="saveGoalBtn" class="btn-primary">Додати</button>
@@ -364,6 +374,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

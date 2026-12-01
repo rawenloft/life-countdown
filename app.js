@@ -136,6 +136,11 @@
       fieldCreatePin: 'Придумайте секретний пароль',
       createCodeBtn: 'Згенерувати приватний код',
       copyBtn: 'Копіювати',
+      dateDayPlaceholder: 'День',
+      dateMonthPlaceholder: 'Місяць',
+      dateYearPlaceholder: 'Рік',
+      dateErrIncomplete: 'Оберіть день, місяць та рік.',
+      dateErrFutureBirth: 'Дата народження не може бути в майбутньому.',
     },
     en: {
       appTitle: 'Life Countdown',
@@ -254,6 +259,11 @@
       fieldCreatePin: 'Create a secret passcode',
       createCodeBtn: 'Generate Private Code',
       copyBtn: 'Copy',
+      dateDayPlaceholder: 'Day',
+      dateMonthPlaceholder: 'Month',
+      dateYearPlaceholder: 'Year',
+      dateErrIncomplete: 'Please select day, month, and year.',
+      dateErrFutureBirth: 'Birth date cannot be in the future.',
     },
   };
 
@@ -280,6 +290,8 @@
   let selectedYearIndex = null;
   let selectedWeekIndex = null;
   let lastCardBlob = null;
+  let birthDatePicker = null;
+  let goalDatePicker = null;
 
   const $ = (id) => document.getElementById(id);
   const t = () => I18N[ownSettings.lang] || I18N.uk;
@@ -683,6 +695,9 @@
     if (tg?.MainButton) {
       tg.MainButton.setText(dict.mainBtnShare);
     }
+
+    birthDatePicker?.refreshLabels();
+    goalDatePicker?.refreshLabels();
   }
 
   function updateTicker() {
@@ -1446,13 +1461,155 @@
     });
   }
 
+  function createDatePicker(config) {
+    const dayEl = $(config.dayId);
+    const monthEl = $(config.monthId);
+    const yearEl = $(config.yearId);
+    const errorEl = config.errorId ? $(config.errorId) : null;
+
+    function updatePlaceholderClasses() {
+      dayEl.classList.toggle('placeholder', !dayEl.value);
+      monthEl.classList.toggle('placeholder', !monthEl.value);
+      yearEl.classList.toggle('placeholder', !yearEl.value);
+    }
+
+    function clearError() {
+      if (errorEl) errorEl.classList.add('hidden');
+    }
+
+    function getDaysInMonth(yearVal, monthVal) {
+      if (!monthVal) return 31;
+      const y = yearVal ? Number(yearVal) : 2024;
+      return new Date(y, Number(monthVal), 0).getDate();
+    }
+
+    function populateDays(preserveVal) {
+      const dict = t();
+      const maxDays = getDaysInMonth(yearEl.value, monthEl.value);
+      let nextVal = preserveVal !== undefined ? preserveVal : dayEl.value;
+      if (nextVal && Number(nextVal) > maxDays) {
+        nextVal = String(maxDays);
+      }
+
+      let html = `<option value="">${dict.dateDayPlaceholder}</option>`;
+      for (let d = 1; d <= maxDays; d++) {
+        html += `<option value="${d}">${String(d).padStart(2, '0')}</option>`;
+      }
+      dayEl.innerHTML = html;
+      dayEl.value = nextVal || '';
+      dayEl.setAttribute('aria-label', dict.dateDayPlaceholder);
+      updatePlaceholderClasses();
+    }
+
+    function populateMonths(preserveVal) {
+      const dict = t();
+      const nextVal = preserveVal !== undefined ? preserveVal : monthEl.value;
+      let html = `<option value="">${dict.dateMonthPlaceholder}</option>`;
+      dict.monthsFull.forEach((name, idx) => {
+        html += `<option value="${idx + 1}">${name}</option>`;
+      });
+      monthEl.innerHTML = html;
+      monthEl.value = nextVal || '';
+      monthEl.setAttribute('aria-label', dict.dateMonthPlaceholder);
+      updatePlaceholderClasses();
+    }
+
+    function populateYears(preserveVal) {
+      const dict = t();
+      const nextVal = preserveVal !== undefined ? preserveVal : yearEl.value;
+      const nowYear = new Date().getFullYear();
+      const numericPreserve = nextVal ? Number(nextVal) : null;
+      const baseMin = typeof config.minYear === 'function' ? config.minYear(nowYear) : config.minYear;
+      const baseMax = typeof config.maxYear === 'function' ? config.maxYear(nowYear) : config.maxYear;
+      const minYear = numericPreserve ? Math.min(baseMin, numericPreserve) : baseMin;
+      const maxYear = numericPreserve ? Math.max(baseMax, numericPreserve) : baseMax;
+
+      let html = `<option value="">${dict.dateYearPlaceholder}</option>`;
+      if (config.descending) {
+        for (let y = maxYear; y >= minYear; y--) {
+          html += `<option value="${y}">${y}</option>`;
+        }
+      } else {
+        for (let y = minYear; y <= maxYear; y++) {
+          html += `<option value="${y}">${y}</option>`;
+        }
+      }
+      yearEl.innerHTML = html;
+      yearEl.value = nextVal || '';
+      yearEl.setAttribute('aria-label', dict.dateYearPlaceholder);
+      updatePlaceholderClasses();
+    }
+
+    dayEl.addEventListener('change', () => {
+      haptic.select();
+      clearError();
+      updatePlaceholderClasses();
+    });
+
+    monthEl.addEventListener('change', () => {
+      haptic.select();
+      clearError();
+      populateDays();
+    });
+
+    yearEl.addEventListener('change', () => {
+      haptic.select();
+      clearError();
+      populateDays();
+    });
+
+    const picker = {
+      refreshLabels() {
+        const d = dayEl.value;
+        const m = monthEl.value;
+        const y = yearEl.value;
+        populateYears(y);
+        populateMonths(m);
+        populateDays(d);
+      },
+      setValue(isoStr) {
+        clearError();
+        if (isoStr && /^\d{4}-\d{2}-\d{2}$/.test(isoStr)) {
+          const [y, m, d] = isoStr.split('-').map(Number);
+          populateYears(String(y));
+          populateMonths(String(m));
+          populateDays(String(d));
+        } else {
+          populateYears('');
+          populateMonths('');
+          populateDays('');
+        }
+      },
+      getValue() {
+        const y = yearEl.value;
+        const m = monthEl.value;
+        const d = dayEl.value;
+        if (!y || !m || !d) return '';
+        return `${y}-${String(Number(m)).padStart(2, '0')}-${String(Number(d)).padStart(2, '0')}`;
+      },
+      focusFirstEmpty() {
+        if (!dayEl.value) dayEl.focus();
+        else if (!monthEl.value) monthEl.focus();
+        else if (!yearEl.value) yearEl.focus();
+      },
+      showError(msg) {
+        if (!errorEl) return;
+        errorEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+      },
+      clearError,
+    };
+
+    picker.setValue('');
+    return picker;
+  }
+
   function openModal(mandatory = false) {
     isOnboarding = mandatory;
     haptic.tap();
     if (tg?.MainButton) tg.MainButton.hide();
     $('inputLang').value = ownSettings.lang;
-    $('inputBirthDate').max = toISODate(new Date());
-    $('inputBirthDate').value = mandatory ? '' : ownSettings.birthDate;
+    birthDatePicker.setValue(mandatory ? '' : ownSettings.birthDate);
     $('inputTargetAge').value = mandatory ? '' : ownSettings.targetAge;
     $('inputEndRule').value = ownSettings.endRule;
 
@@ -1474,7 +1631,7 @@
     $('inputGoalType').value = type;
     $('inputGoalTitle').value = '';
     $('inputGoalTitle').placeholder = type === 'celebration' ? t().celebPlaceholder : t().goalPlaceholder;
-    $('inputGoalDate').value = defaultDateStr || toISODate(new Date());
+    goalDatePicker.setValue(defaultDateStr || toISODate(new Date()));
     $('goalModal').classList.remove('hidden');
   }
 
@@ -1497,6 +1654,26 @@
   }
 
   function bindEvents() {
+    birthDatePicker = createDatePicker({
+      dayId: 'birthDay',
+      monthId: 'birthMonth',
+      yearId: 'birthYear',
+      errorId: 'birthDateError',
+      minYear: 1900,
+      maxYear: (nowYear) => nowYear,
+      descending: true,
+    });
+
+    goalDatePicker = createDatePicker({
+      dayId: 'goalDay',
+      monthId: 'goalMonth',
+      yearId: 'goalYear',
+      errorId: 'goalDateError',
+      minYear: 1900,
+      maxYear: (nowYear) => nowYear + 120,
+      descending: false,
+    });
+
     $('langToggleBtn').addEventListener('click', () => {
       haptic.tap();
       const nextLang = ownSettings.lang === 'uk' ? 'en' : 'uk';
@@ -1645,9 +1822,18 @@
 
     $('settingsForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      const birthVal = $('inputBirthDate').value;
+      const birthVal = birthDatePicker.getValue();
       const ageVal = Number($('inputTargetAge').value);
-      if (!birthVal || !ageVal) return;
+      if (!birthVal) {
+        birthDatePicker.showError(t().dateErrIncomplete);
+        birthDatePicker.focusFirstEmpty();
+        return;
+      }
+      if (birthVal > toISODate(new Date())) {
+        birthDatePicker.showError(t().dateErrFutureBirth);
+        return;
+      }
+      if (!ageVal) return;
 
       haptic.success();
       saveSettings({
@@ -1679,8 +1865,13 @@
       e.preventDefault();
       const kind = $('inputGoalType').value;
       const title = $('inputGoalTitle').value.trim();
-      const date = $('inputGoalDate').value;
-      if (!title || !date) return;
+      const date = goalDatePicker.getValue();
+      if (!date) {
+        goalDatePicker.showError(t().dateErrIncomplete);
+        goalDatePicker.focusFirstEmpty();
+        return;
+      }
+      if (!title) return;
 
       haptic.success();
       const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
