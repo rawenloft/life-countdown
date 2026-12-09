@@ -31,8 +31,10 @@ import { I18N } from './src/i18n.js';
   const GOALS_KEY = 'memento_life_goals_v1';
   const CELEBRATIONS_KEY = 'memento_life_celebrations_v1';
   const CIRCLE_KEY = 'memento_life_circle_v1';
-  const HOLIDAYUA_CACHE_KEY = 'memento_holidayua_daily_v1';
-  const HOLIDAYUA_API = 'https://holidayua.com.ua/wp-json/wp/v2/posts?per_page=3&_fields=id,date,link,title,excerpt';
+  const HOLIDAYUA_CACHE_KEY = 'memento_today_digest_v2';
+  const HOLIDAYUA_API =
+    'https://holidayua.com.ua/wp-json/wp/v2/posts?categories=4,6,8,11&per_page=8&_fields=id,date,link,title,excerpt,categories';
+  const CHRISTIAN_RE = /церков|християн|свят(ий|ого|ої|их)|апостол|мученик|різдв|великд|пост|іменин|свято|saint|feast|christian|orthodox|catholic/i;
 
   // Set your @BotFather /newapp slug here (e.g. 'my_life_countdown_bot/countdown') for native Telegram deep links
   const TELEGRAM_APP_PATH = 'my_life_count_bot/live_life';
@@ -63,9 +65,9 @@ import { I18N } from './src/i18n.js';
   let lastFocusedEl = null;
   let birthDatePicker = null;
   let goalDatePicker = null;
-  let dailyHolidays = [];
-  let dailyHolidayIndex = 0;
-  let lastHolidayFetchDay = '';
+  let dailyDigest = null; // { christian: [], births: [], world: [], articles: [] }
+  let activeDailyTab = 'christian';
+  let lastHolidayFetchKey = '';
 
   const $ = (id) => document.getElementById(id);
   const t = () => I18N[ownSettings.lang] || I18N.uk;
@@ -361,7 +363,10 @@ import { I18N } from './src/i18n.js';
     $('exportBackupBtn').textContent = dict.exportBackupBtn;
     $('importBackupBtn').textContent = dict.importBackupBtn;
     $('dailyHolidayBadge').textContent = dict.dailyHolidayBadge;
-    $('dailyReadBtn').textContent = dict.dailyReadBtn;
+    $('dailyTabChristian').textContent = dict.dailyTabs.christian;
+    $('dailyTabBirths').textContent = dict.dailyTabs.births;
+    $('dailyTabWorld').textContent = dict.dailyTabs.world;
+    $('dailyTabArticles').textContent = dict.dailyTabs.articles;
 
     $('goalModalTitle').textContent = dict.goalModalTitle;
     $('fieldGoalTypeLabel').textContent = dict.fieldGoalType;
@@ -403,23 +408,69 @@ import { I18N } from './src/i18n.js';
 
   function renderDailyHoliday() {
     const card = $('dailyHolidayCard');
-    if (!dailyHolidays.length) {
+    if (!dailyDigest) {
       card.classList.add('hidden');
       return;
     }
-    const idx = ((dailyHolidayIndex % dailyHolidays.length) + dailyHolidays.length) % dailyHolidays.length;
-    dailyHolidayIndex = idx;
-    const item = dailyHolidays[idx];
-    $('dailyHolidayTitle').textContent = item.title;
-    $('dailyHolidayExcerpt').textContent = item.excerpt;
-    $('dailyHolidayDate').textContent = item.date ? formatDate(parseISODate(item.date.slice(0, 10))) : '';
-    $('dailyCounter').textContent = `${idx + 1}/${dailyHolidays.length}`;
+
+    const dict = t();
+    $('dailyHolidayDate').textContent = formatDate(new Date());
+    document.querySelectorAll('.daily-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.dailyTab === activeDailyTab);
+    });
+
+    const list = $('dailyTabList');
+    list.innerHTML = '';
+    const items = dailyDigest[activeDailyTab] || [];
+
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'main-goal-empty';
+      empty.textContent = dict.dailyEmptyTab;
+      list.appendChild(empty);
+      card.classList.remove('hidden');
+      return;
+    }
+
+    items.slice(0, 4).forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'daily-item';
+
+      const textEl = document.createElement('div');
+      textEl.className = 'daily-item-text';
+      if (item.year) {
+        const yearSpan = document.createElement('span');
+        yearSpan.className = 'daily-item-year';
+        yearSpan.textContent = `${item.year}`;
+        textEl.appendChild(yearSpan);
+      }
+      textEl.appendChild(document.createTextNode(item.title));
+      row.appendChild(textEl);
+
+      if (item.link) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pill-btn daily-item-link';
+        btn.textContent = dict.dailyReadBtn;
+        btn.addEventListener('click', () => {
+          haptic.tap();
+          if (isTelegramEnv && tg?.openLink) tg.openLink(item.link);
+          else window.open(item.link, '_blank', 'noopener,noreferrer');
+        });
+        row.appendChild(btn);
+      }
+      list.appendChild(row);
+    });
+
     card.classList.remove('hidden');
   }
 
   async function loadDailyHolidays() {
-    const todayKey = toISODate(new Date());
-    if (lastHolidayFetchDay === todayKey && dailyHolidays.length) {
+    const now = new Date();
+    const todayKey = toISODate(now);
+    const lang = ownSettings.lang === 'en' ? 'en' : 'uk';
+    const cacheKey = `${todayKey}_${lang}`;
+    if (lastHolidayFetchKey === cacheKey && dailyDigest) {
       renderDailyHoliday();
       return;
     }
@@ -430,39 +481,75 @@ import { I18N } from './src/i18n.js';
       if (raw) cached = JSON.parse(raw);
     } catch (_) {}
 
-    if (cached && cached.day === todayKey && Array.isArray(cached.items) && cached.items.length) {
-      dailyHolidays = cached.items;
-      lastHolidayFetchDay = todayKey;
+    if (cached && cached.key === cacheKey && cached.digest) {
+      dailyDigest = cached.digest;
+      lastHolidayFetchKey = cacheKey;
       renderDailyHoliday();
       return;
     }
 
-    if (cached && Array.isArray(cached.items) && cached.items.length) {
-      dailyHolidays = cached.items;
+    if (cached && cached.digest) {
+      dailyDigest = cached.digest;
       renderDailyHoliday();
     }
 
-    try {
-      const res = await fetch(HOLIDAYUA_API, { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const posts = await res.json();
-      if (!Array.isArray(posts) || !posts.length) return;
-      const items = posts
-        .map((p) => ({
-          id: p.id,
-          date: p.date || '',
-          link: p.link || 'https://holidayua.com.ua/',
-          title: decodeHtmlText(p.title?.rendered || ''),
-          excerpt: decodeHtmlText(p.excerpt?.rendered || ''),
-        }))
-        .filter((item) => item.title);
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const wikiUrl = `https://${lang}.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`;
 
-      if (!items.length) return;
-      dailyHolidays = items;
-      dailyHolidayIndex = 0;
-      lastHolidayFetchDay = todayKey;
+    try {
+      const [huaRes, wikiRes] = await Promise.allSettled([
+        fetch(HOLIDAYUA_API, { cache: 'no-store' }),
+        fetch(wikiUrl, { cache: 'no-store' }),
+      ]);
+
+      const christian = [];
+      const births = [];
+      const world = [];
+      const articles = [];
+
+      if (huaRes.status === 'fulfilled' && huaRes.value.ok) {
+        const posts = await huaRes.value.json();
+        if (Array.isArray(posts)) {
+          posts.forEach((p) => {
+            const title = decodeHtmlText(p.title?.rendered || '');
+            if (!title) return;
+            const entry = { title, link: p.link || 'https://holidayua.com.ua/' };
+            articles.push(entry);
+            const cats = Array.isArray(p.categories) ? p.categories : [];
+            if (cats.includes(6) || cats.includes(11)) christian.push(entry);
+            if (cats.includes(4) || cats.includes(8)) world.push(entry);
+          });
+        }
+      }
+
+      if (wikiRes.status === 'fulfilled' && wikiRes.value.ok) {
+        const wiki = await wikiRes.value.json();
+        if (Array.isArray(wiki?.births)) {
+          wiki.births.slice(0, 5).forEach((b) => {
+            if (!b?.text) return;
+            const pageUrl = b.pages?.[0]?.content_urls?.desktop?.page || '';
+            births.push({ year: b.year, title: b.text, link: pageUrl });
+          });
+        }
+        if (Array.isArray(wiki?.holidays)) {
+          wiki.holidays.forEach((h) => {
+            if (!h?.text) return;
+            const pageUrl = h.pages?.[0]?.content_urls?.desktop?.page || '';
+            const entry = { title: h.text, link: pageUrl };
+            if (CHRISTIAN_RE.test(h.text)) christian.push(entry);
+            else world.push(entry);
+          });
+        }
+      }
+
+      const hasAny = christian.length || births.length || world.length || articles.length;
+      if (!hasAny) return;
+
+      dailyDigest = { christian, births, world, articles };
+      lastHolidayFetchKey = cacheKey;
       try {
-        localStorage.setItem(HOLIDAYUA_CACHE_KEY, JSON.stringify({ day: todayKey, items }));
+        localStorage.setItem(HOLIDAYUA_CACHE_KEY, JSON.stringify({ key: cacheKey, digest: dailyDigest }));
       } catch (_) {}
       renderDailyHoliday();
     } catch (_) {
@@ -472,7 +559,8 @@ import { I18N } from './src/i18n.js';
 
   function updateTicker() {
     const todayKey = toISODate(new Date());
-    if (lastHolidayFetchDay && lastHolidayFetchDay !== todayKey) {
+    const expectedKey = `${todayKey}_${ownSettings.lang === 'en' ? 'en' : 'uk'}`;
+    if (lastHolidayFetchKey && lastHolidayFetchKey !== expectedKey) {
       loadDailyHolidays();
     }
     const dict = t();
@@ -1614,27 +1702,12 @@ import { I18N } from './src/i18n.js';
       updateTicker();
     });
 
-    $('dailyPrevBtn').addEventListener('click', () => {
-      if (!dailyHolidays.length) return;
-      haptic.select();
-      dailyHolidayIndex -= 1;
-      renderDailyHoliday();
-    });
-
-    $('dailyNextBtn').addEventListener('click', () => {
-      if (!dailyHolidays.length) return;
-      haptic.select();
-      dailyHolidayIndex += 1;
-      renderDailyHoliday();
-    });
-
-    $('dailyReadBtn').addEventListener('click', () => {
-      if (!dailyHolidays.length) return;
-      haptic.tap();
-      const item = dailyHolidays[dailyHolidayIndex];
-      const url = item?.link || 'https://holidayua.com.ua/';
-      if (isTelegramEnv && tg?.openLink) tg.openLink(url);
-      else window.open(url, '_blank', 'noopener,noreferrer');
+    document.querySelectorAll('.daily-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        haptic.select();
+        activeDailyTab = btn.dataset.dailyTab || 'christian';
+        renderDailyHoliday();
+      });
     });
 
     $('goalFilterBtn').addEventListener('click', () => {

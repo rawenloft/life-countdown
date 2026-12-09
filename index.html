@@ -125,22 +125,19 @@
       </div>
     </section>
 
-    <!-- Daily Occasion Card (holidayua.com.ua) -->
+    <!-- Daily Occasion Card (holidayua.com.ua + On This Day) -->
     <section id="dailyHolidayCard" class="daily-holiday-card hidden" aria-live="polite">
       <div class="daily-holiday-head">
-        <span class="daily-holiday-badge" id="dailyHolidayBadge">🎉 Нагода дня · Як годиться</span>
-        <div class="daily-holiday-nav">
-          <button id="dailyPrevBtn" class="pill-btn subtle" type="button" aria-label="Попередня">‹</button>
-          <span id="dailyCounter" class="daily-counter">1/3</span>
-          <button id="dailyNextBtn" class="pill-btn subtle" type="button" aria-label="Наступна">›</button>
-        </div>
-      </div>
-      <div id="dailyHolidayTitle" class="daily-holiday-title"></div>
-      <div id="dailyHolidayExcerpt" class="daily-holiday-excerpt"></div>
-      <div class="daily-holiday-foot">
+        <span class="daily-holiday-badge" id="dailyHolidayBadge">📅 Цього дня · Як годиться</span>
         <span id="dailyHolidayDate" class="daily-holiday-date"></span>
-        <button id="dailyReadBtn" class="pill-btn" type="button">Читати →</button>
       </div>
+      <div class="daily-tabs" role="tablist">
+        <button class="pill-btn daily-tab active" data-daily-tab="christian" id="dailyTabChristian" type="button">✝️ Християнські</button>
+        <button class="pill-btn daily-tab" data-daily-tab="births" id="dailyTabBirths" type="button">🎂 Народились</button>
+        <button class="pill-btn daily-tab" data-daily-tab="world" id="dailyTabWorld" type="button">🌍 Інші народи</button>
+        <button class="pill-btn daily-tab" data-daily-tab="articles" id="dailyTabArticles" type="button">🎉 Як годиться</button>
+      </div>
+      <div id="dailyTabList" class="daily-tab-list"></div>
     </section>
 
     <!-- Navigation Tabs -->

@@ -1,5 +1,8 @@
 const MS_PER_DAY = 86400000;
-const HOLIDAYUA_API = 'https://holidayua.com.ua/wp-json/wp/v2/posts?per_page=3&_fields=id,date,link,title,excerpt';
+const HOLIDAYUA_API =
+  'https://holidayua.com.ua/wp-json/wp/v2/posts?categories=4,6,8,11&per_page=8&_fields=id,date,link,title,excerpt,categories';
+const CHRISTIAN_RE =
+  /церков|християн|свят(ий|ого|ої|их)|апостол|мученик|різдв|великд|пост|іменин|свято|saint|feast|christian|orthodox|catholic/i;
 
 function stripHtmlAndDecode(html = '') {
   return html
@@ -17,9 +20,11 @@ function stripHtmlAndDecode(html = '') {
     .trim();
 }
 
-async function fetchDailyHolidayUA(env, forceRefresh = false) {
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const cacheKey = `cache:holidayua:${todayKey}`;
+async function fetchDailyDigest(env, lang = 'uk', forceRefresh = false) {
+  const now = new Date();
+  const todayKey = now.toISOString().slice(0, 10);
+  const normLang = lang === 'en' ? 'en' : 'uk';
+  const cacheKey = `cache:daily:${todayKey}:${normLang}`;
 
   if (!forceRefresh && env.SUBSCRIBERS) {
     const cached = await env.SUBSCRIBERS.get(cacheKey);
@@ -30,30 +35,65 @@ async function fetchDailyHolidayUA(env, forceRefresh = false) {
     }
   }
 
-  try {
-    const res = await fetch(HOLIDAYUA_API, {
-      headers: { 'User-Agent': 'LifeCountdownWorker/1.0' },
-    });
-    if (!res.ok) return [];
-    const posts = await res.json();
-    if (!Array.isArray(posts)) return [];
-    const items = posts
-      .map((p) => ({
-        id: p.id,
-        date: p.date || '',
-        link: p.link || 'https://holidayua.com.ua/',
-        title: stripHtmlAndDecode(p.title?.rendered || ''),
-        excerpt: stripHtmlAndDecode(p.excerpt?.rendered || ''),
-      }))
-      .filter((i) => i.title);
+  const mm = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(now.getUTCDate()).padStart(2, '0');
+  const wikiUrl = `https://${normLang}.wikipedia.org/api/rest_v1/feed/onthisday/all/${mm}/${dd}`;
 
-    if (items.length && env.SUBSCRIBERS) {
-      await env.SUBSCRIBERS.put(cacheKey, JSON.stringify(items), { expirationTtl: 86400 });
-    }
-    return items;
-  } catch (_) {
-    return [];
+  const [huaRes, wikiRes] = await Promise.allSettled([
+    fetch(HOLIDAYUA_API, { headers: { 'User-Agent': 'LifeCountdownWorker/1.0' } }),
+    fetch(wikiUrl, { headers: { 'User-Agent': 'LifeCountdownWorker/1.0' } }),
+  ]);
+
+  const christian = [];
+  const births = [];
+  const world = [];
+  const articles = [];
+
+  if (huaRes.status === 'fulfilled' && huaRes.value.ok) {
+    try {
+      const posts = await huaRes.value.json();
+      if (Array.isArray(posts)) {
+        posts.forEach((p) => {
+          const title = stripHtmlAndDecode(p.title?.rendered || '');
+          if (!title) return;
+          const entry = { title, link: p.link || 'https://holidayua.com.ua/' };
+          articles.push(entry);
+          const cats = Array.isArray(p.categories) ? p.categories : [];
+          if (cats.includes(6) || cats.includes(11)) christian.push(entry);
+          if (cats.includes(4) || cats.includes(8)) world.push(entry);
+        });
+      }
+    } catch (_) {}
   }
+
+  if (wikiRes.status === 'fulfilled' && wikiRes.value.ok) {
+    try {
+      const wiki = await wikiRes.value.json();
+      if (Array.isArray(wiki?.births)) {
+        wiki.births.slice(0, 5).forEach((b) => {
+          if (!b?.text) return;
+          const pageUrl = b.pages?.[0]?.content_urls?.desktop?.page || '';
+          births.push({ year: b.year, title: b.text, link: pageUrl });
+        });
+      }
+      if (Array.isArray(wiki?.holidays)) {
+        wiki.holidays.forEach((h) => {
+          if (!h?.text) return;
+          const pageUrl = h.pages?.[0]?.content_urls?.desktop?.page || '';
+          const entry = { title: h.text, link: pageUrl };
+          if (CHRISTIAN_RE.test(h.text)) christian.push(entry);
+          else world.push(entry);
+        });
+      }
+    } catch (_) {}
+  }
+
+  const digest = { christian, births, world, articles };
+  const hasAny = christian.length || births.length || world.length || articles.length;
+  if (hasAny && env.SUBSCRIBERS) {
+    await env.SUBSCRIBERS.put(cacheKey, JSON.stringify(digest), { expirationTtl: 86400 });
+  }
+  return digest;
 }
 
 function parseISODate(iso) {
@@ -221,18 +261,36 @@ async function handleMessage(msg, env) {
   }
 
   if (text.startsWith('/today')) {
-    const items = await fetchDailyHolidayUA(env);
-    if (!items.length) {
+    const digest = await fetchDailyDigest(env, isEn ? 'en' : 'uk');
+    const sections = [];
+    if (digest.christian?.length) {
+      sections.push(
+        (isEn ? '✝️ <b>Christian & Folk:</b>\n' : '✝️ <b>Християнські та народні:</b>\n') +
+          digest.christian.slice(0, 2).map((i) => `• ${i.link ? `<a href="${i.link}">${i.title}</a>` : i.title}`).join('\n')
+      );
+    }
+    if (digest.births?.length) {
+      sections.push(
+        (isEn ? '🎂 <b>Born Today:</b>\n' : '🎂 <b>Народились цього дня:</b>\n') +
+          digest.births.slice(0, 2).map((i) => `• <b>${i.year}</b> — ${i.title}`).join('\n')
+      );
+    }
+    if (digest.world?.length) {
+      sections.push(
+        (isEn ? '🌍 <b>Other Nations:</b>\n' : '🌍 <b>Інші народи та світ:</b>\n') +
+          digest.world.slice(0, 2).map((i) => `• ${i.link ? `<a href="${i.link}">${i.title}</a>` : i.title}`).join('\n')
+      );
+    }
+    if (!sections.length) {
       await telegramCall(env.BOT_TOKEN, 'sendMessage', {
         chat_id: chatId,
-        text: isEn ? '⚠️ Could not fetch today’s data from holidayua.com.ua.' : '⚠️ Не вдалося завантажити дані з holidayua.com.ua.',
+        text: isEn ? '⚠️ Could not fetch today’s data.' : '⚠️ Не вдалося завантажити дані на сьогодні.',
       });
       return;
     }
-    const lines = items.slice(0, 3).map((item, i) => `${i + 1}. <a href="${item.link}">${item.title}</a>`).join('\n');
     await telegramCall(env.BOT_TOKEN, 'sendMessage', {
       chat_id: chatId,
-      text: (isEn ? '🎉 <b>Daily Occasions · HolidayUA</b>\n\n' : '🎉 <b>Нагоди дня · Як годиться</b>\n\n') + lines,
+      text: (isEn ? '📅 <b>On This Day · HolidayUA</b>\n\n' : '📅 <b>Цього дня · Як годиться</b>\n\n') + sections.join('\n\n'),
       parse_mode: 'HTML',
       disable_web_page_preview: true,
       reply_markup: replyMarkup,
@@ -250,11 +308,13 @@ async function handleMessage(msg, env) {
 }
 
 async function runDailyCron(env) {
-  const dailyItems = await fetchDailyHolidayUA(env, true);
+  const [digestUk, digestEn] = await Promise.all([
+    fetchDailyDigest(env, 'uk', true),
+    fetchDailyDigest(env, 'en', true),
+  ]);
   const now = new Date();
   if (now.getUTCDay() !== 1) return;
 
-  const topOccasion = dailyItems[0];
   let cursor;
   do {
     const list = await env.SUBSCRIBERS.list({ prefix: 'sub:', cursor });
@@ -265,11 +325,13 @@ async function runDailyCron(env) {
         const sub = JSON.parse(raw);
         const stats = computeStats(sub);
         const isEn = sub.lang === 'en';
+        const d = isEn ? digestEn : digestUk;
+        const topOccasion = d.christian?.[0] || d.articles?.[0] || d.world?.[0];
         let msgText = formatDigestMessage(sub, stats);
         if (topOccasion) {
           msgText += isEn
-            ? `\n\n🎉 <b>Occasion:</b> <a href="${topOccasion.link}">${topOccasion.title}</a>`
-            : `\n\n🎉 <b>Нагода дня:</b> <a href="${topOccasion.link}">${topOccasion.title}</a>`;
+            ? `\n\n📅 <b>Today:</b> ${topOccasion.link ? `<a href="${topOccasion.link}">${topOccasion.title}</a>` : topOccasion.title}`
+            : `\n\n📅 <b>Цього дня:</b> ${topOccasion.link ? `<a href="${topOccasion.link}">${topOccasion.title}</a>` : topOccasion.title}`;
         }
         const res = await telegramCall(env.BOT_TOKEN, 'sendMessage', {
           chat_id: sub.chatId,
@@ -293,9 +355,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/daily') {
-      const items = await fetchDailyHolidayUA(env);
+      const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'uk';
+      const digest = await fetchDailyDigest(env, lang);
       return Response.json(
-        { ok: true, date: new Date().toISOString().slice(0, 10), items },
+        { ok: true, date: new Date().toISOString().slice(0, 10), lang, ...digest },
         { headers: { 'Access-Control-Allow-Origin': '*' } }
       );
     }

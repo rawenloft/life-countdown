@@ -135,8 +135,15 @@ export const I18N = {
     importBackupBtn: '⬆️ Імпорт JSON',
     backupImported: 'Резервну копію відновлено!',
     backupImportErr: 'Невірний файл резервної копії.',
-    dailyHolidayBadge: '🎉 Нагода дня · Як годиться',
+    dailyHolidayBadge: '📅 Цього дня · Як годиться',
     dailyReadBtn: 'Читати →',
+    dailyTabs: {
+      christian: '✝️ Християнські',
+      births: '🎂 Народились',
+      world: '🌍 Інші народи',
+      articles: '🎉 Як годиться',
+    },
+    dailyEmptyTab: 'На сьогодні записів у цій категорії не знайдено.',
   },
   en: {
     appTitle: 'Life Countdown',
@@ -274,7 +281,14 @@ export const I18N = {
     importBackupBtn: '⬆️ Import JSON',
     backupImported: 'Backup restored!',
     backupImportErr: 'Invalid backup file.',
-    dailyHolidayBadge: '🎉 Daily Occasion · HolidayUA',
+    dailyHolidayBadge: '📅 On This Day · HolidayUA',
     dailyReadBtn: 'Read →',
+    dailyTabs: {
+      christian: '✝️ Christian',
+      births: '🎂 Born Today',
+      world: '🌍 Other Nations',
+      articles: '🎉 HolidayUA',
+    },
+    dailyEmptyTab: 'No entries found in this category for today.',
   },
 };

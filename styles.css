@@ -1100,3 +1100,59 @@ input:focus-visible,
   font-size: 11px;
   color: var(--hint);
 }
+
+.daily-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.daily-tab {
+  font-size: 11.5px;
+  padding: 5px 9px;
+  opacity: 0.78;
+}
+
+.daily-tab.active {
+  opacity: 1;
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: transparent;
+}
+
+.daily-tab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.daily-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.daily-item-text {
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: var(--text);
+}
+
+.daily-item-year {
+  font-weight: 700;
+  color: var(--gold);
+  margin-right: 4px;
+}
+
+.daily-item-link {
+  flex-shrink: 0;
+  font-size: 11px;
+  padding: 4px 8px;
+}
