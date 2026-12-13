@@ -7,7 +7,7 @@ crons = ["0 6 * * *"]
 
 [[kv_namespaces]]
 binding = "SUBSCRIBERS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "631827c5c83d4822907a0db001c5e26f"
 
 [vars]
-WEBAPP_URL = ""
+WEBAPP_URL = "https://rawenloft.github.io/life-countdown/"
